@@ -1,0 +1,7 @@
+DOCUMENT LOADER SPEC
+
+Loader Type: Document
+Input: Document file path
+Process: Extract text, summary, keywords
+Output: JSON metadata conforming to document.json schema
+Output Location: /2_loaders/output/document/

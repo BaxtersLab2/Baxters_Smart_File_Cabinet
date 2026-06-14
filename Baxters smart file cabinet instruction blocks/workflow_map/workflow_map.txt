@@ -1,0 +1,73 @@
+WORKFLOW MAP - BAXTERS SMART FILE CABINET
+Version: 1.0.0
+Date: 2026-01-27
+
+WORKFLOW STAGES:
+
+1. INTAKE: File Intake Blaster receives files from SOC or manual input.
+   - Input: file paths
+   - Output: intake_queue.json
+
+2. LOADING: Loader Engines process files by type.
+   - Input: intake_queue.json
+   - Output: loaded_metadata.json (per file type)
+
+3. METADATA EXTRACTION: Metadata Blaster extracts comprehensive metadata.
+   - Input: loaded files
+   - Output: metadata_index.csv
+
+4. DUPLICATE DETECTION: Duplicate Resolver identifies duplicates.
+   - Input: metadata_index.csv
+   - Output: duplicate_report.json
+
+5. JUNK FILTERING: Junk Filter removes unwanted files.
+   - Input: metadata_index.csv
+   - Output: filtered_files.json
+
+6. LIBRARY ORGANIZATION: Library Organizer assigns paths.
+   - Input: filtered_files.json
+   - Output: library_paths.json
+
+7. TIMELINE INTEGRATION: Timeline Engine adds temporal context.
+   - Input: library_paths.json
+   - Output: timeline_index.json
+
+8. LOGGING: All actions logged to /8_logs/
+
+VIDEO PIPELINE (integrated into renaming):
+- Renaming Agent: Semantic renaming
+- Keyframe Extraction: Extract key frames
+- Temporal Fusion: Fuse embeddings
+- Tagging: Generate tags
+- Normalization: Standardize metadata
+- Duplicate Detection: Video-specific duplicates
+- Library Integration: Place in library
+- Search Engine: Query videos
+- Embedding Index: Maintain embeddings
+- Clustering: Group videos semantically
+- Timeline Extraction: Extract event timelines
+- Summarization: Generate video summaries
+- Storyboard: Create visual storyboards
+- Highlight Extraction: Identify key moments
+- Scene Classification: Label scene types
+- Semantic Chaptering: Segment into chapters
+- Content Rating: Assign metadata ratings
+- Audio Analysis: Extract audio features
+- Multimodal Fusion: Combine modalities
+- Semantic Embedding: Generate unified vectors
+- Semantic Query: Interpret advanced queries
+- Recommendations: Generate video suggestions
+- Insights: Generate semantic insights
+- Analytics: Compute quantitative metrics
+- Quality Assessment: Evaluate technical quality
+- Compression Optimization: Recommend compression settings
+
+DATA FLOW:
+Intake → Loaders → Metadata → Duplicates → Junk Filter → Library → Timeline → Logs
+Video files: Intake → Renaming → Keyframes → Fusion → Tagging → Normalization → Duplicates → Library → Search/Index → Clustering → Timeline → Summarization → Storyboard → Highlight Extraction → Scene Classification → Semantic Chaptering → Content Rating → Audio Analysis → Multimodal Fusion → Semantic Embedding → Semantic Query → Recommendations → Insights → Analytics → Quality Assessment → Compression Optimization
+
+UI BINDING:
+UI components bind to system_state.txt for real-time updates.
+
+SAFETY:
+All operations reversible, no SOC activation, file-based state.

@@ -1,0 +1,98 @@
+================================================================================
+BLOCK D-4 — AUDIO LOADER
+Module D: Intake & Loaders
+================================================================================
+
+BLOCK ID:       D-4
+MODULE:         D — Intake & Loaders
+CRATE:          bsfc
+DEPENDS ON:     D-2
+BUILD ORDER:    10 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the audio loader. Baseline extraction uses ffprobe (subprocess) to
+read duration, codec, sample rate, channels, and bit rate. If ComfyUI is
+available, enhance_with_comfyui() sends the audio file for AI-based tag
+extraction (instrument, genre, BPM, key, pitch).
+
+Output must conform to the audio.json schema:
+  file_name, file_path, instrument, genre, bpm, key, pitch,
+  duration_seconds, waveform_quality, tags, confidence,
+  loader_version, timestamp
+
+--------------------------------------------------------------------------------
+EXTERNAL DEPENDENCIES & INTEGRATION POINTS
+--------------------------------------------------------------------------------
+- ffprobe (part of ffmpeg package): must be on PATH
+  Command: ffprobe -v quiet -print_format json -show_format -show_streams <file>
+  Returns JSON with format.duration, format.bit_rate, streams[0].codec_name,
+  streams[0].sample_rate, streams[0].channels
+- If ffprobe is not found: log error, return minimal metadata (file_name,
+  file_path, loader_version, timestamp only). Do not raise — graceful.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/loaders/audio_loader.py
+Role: Audio metadata extraction.
+
+  Class: AudioLoader(BaseLoader)
+
+    Properties:
+      loader_type → "audio"
+      output_dir  → config.loader_output_audio
+      schema      → loaded from config.json_schema_dir / "audio.json"
+
+    Method: extract_metadata(file_path: Path) -> dict
+      Run ffprobe subprocess:
+        subprocess.run(["ffprobe", "-v", "quiet", "-print_format", "json",
+                        "-show_format", "-show_streams", str(file_path)],
+                       capture_output=True, text=True, timeout=30)
+      Parse JSON output:
+        - duration_seconds: float(format.duration)
+        - waveform_quality: derive from bit_rate
+            >= 320000 → "high"
+            >= 128000 → "medium"
+            < 128000  → "low"
+        - instrument: "" (populated by ComfyUI)
+        - genre: "" (populated by ComfyUI)
+        - bpm: 0 (populated by ComfyUI)
+        - key: "" (populated by ComfyUI)
+        - pitch: "" (populated by ComfyUI)
+        - tags: [] (populated by ComfyUI)
+        - confidence: 0.0 (populated by ComfyUI)
+        - loader_version, timestamp: standard
+
+      If ffprobe fails or times out: log_error, return minimal dict.
+      If file_path does not exist: raise LoaderError.
+
+    Method: enhance_with_comfyui(file_path: Path, metadata: dict) -> dict
+      If comfyui_client is available:
+        - Send audio to ComfyUI Audio Tag Extractor workflow
+        - Parse response for: instrument, genre, bpm, key, pitch, tags, confidence
+        - Merge into metadata (overwrite defaults)
+        - If ComfyUI fails: log_error, return original metadata
+      Return metadata.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- extract_metadata() returns correct duration for a known audio file.
+- waveform_quality correctly maps bitrate thresholds.
+- Minimal metadata returned when ffprobe not available.
+- LoaderError raised for nonexistent file.
+- process() writes JSON to loader_output_audio directory.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] AudioLoader extracts duration, quality from audio files via ffprobe.
+[ ] Output JSON conforms to audio.json schema.
+[ ] Graceful degradation when ffprobe is missing.
+[ ] ComfyUI enhancement gracefully degrades.
+[ ] All tests pass. make lint passes.
+
+================================================================================

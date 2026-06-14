@@ -1,0 +1,45 @@
+{
+  "appearance": {
+    "title": "Appearance",
+    "controls": [
+      "theme_selector",
+      "accent_color_picker",
+      "font_scale_slider"
+    ]
+  },
+
+  "accessibility": {
+    "title": "Accessibility",
+    "controls": [
+      "toggle_high_contrast",
+      "toggle_large_text",
+      "toggle_reduced_motion",
+      "toggle_screen_reader_labels"
+    ]
+  },
+
+  "behavior": {
+    "title": "Panel Behavior",
+    "controls": [
+      "toggle_always_on_top",
+      "toggle_animations",
+      "reset_layout_button"
+    ]
+  },
+
+  "persistence": {
+    "title": "Persistence",
+    "controls": [
+      "clear_ui_state_button",
+      "clear_preferences_button"
+    ]
+  },
+
+  "about": {
+    "title": "About",
+    "controls": [
+      "version_label",
+      "build_info_label"
+    ]
+  }
+}

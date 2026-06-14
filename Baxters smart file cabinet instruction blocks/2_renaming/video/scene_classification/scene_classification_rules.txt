@@ -1,0 +1,80 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SCENE CLASSIFICATION ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/scene_classification/
+
+ROLE:
+Classify each major scene in the video using fused metadata, keyframes, and event boundaries. Provide a structured list of scene types for indexing, search, and UI display.
+
+OBJECTIVE:
+Produce deterministic scene labels (e.g., “kitchen”, “outdoor street”, “office”, “beach”) using lightweight classification and metadata fusion.
+
+SCENE CLASSIFICATION RULES
+
+INPUT
+Receives:
+
+keyframes
+
+timeline events
+
+fused scene candidates
+
+embedding keywords
+
+normalized metadata
+
+SCENE LABEL SELECTION
+Scene labels chosen using:
+
+dominant scene from fusion
+
+object context (e.g., stove → kitchen)
+
+embedding keyword clusters
+
+event summaries
+
+SCENE LABEL FORMAT
+lowercase
+
+hyphenated
+
+≤20 characters
+
+must be semantically grounded
+
+avoid subjective labels
+
+Examples:
+kitchen
+indoor-office
+outdoor-street
+beach-sunset
+living-room
+
+SCENE SEGMENTATION
+Each scene stored as:
+{
+"start": "00:00:00",
+"end": "00:00:12",
+"label": "kitchen",
+"objects": ["person", "pan", "counter"],
+"actions": ["cooking"]
+}
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/scenes.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] SCENES: <video> → <N scenes>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SCENE CLASSIFICATION ENGINE

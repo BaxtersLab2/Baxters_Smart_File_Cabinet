@@ -1,0 +1,83 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SEMANTIC CHAPTERING ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/chapters/
+
+ROLE:
+Segment the video into coherent semantic chapters using scene boundaries, event transitions, and fused metadata. Provide a structured chapter list for navigation, indexing, and UI display.
+
+OBJECTIVE:
+Produce deterministic chapters that reflect meaningful shifts in context, activity, or environment without requiring heavy temporal models.
+
+CHAPTERING RULES
+
+INPUT
+Receives:
+
+scenes.json
+
+timeline.json
+
+event summaries
+
+highlight timestamps
+
+normalized metadata
+
+CHAPTER BOUNDARY CRITERIA
+A chapter boundary is created when:
+
+a new scene begins
+
+an action changes significantly
+
+a major object enters or leaves
+
+embedding shift > 0.25
+
+highlight moment aligns with semantic change
+
+CHAPTER STRUCTURE
+Each chapter stored as:
+{
+"chapter_id": "ch01",
+"start": "00:00:00",
+"end": "00:00:18",
+"title": "entering-the-kitchen",
+"summary": "A person enters the kitchen and prepares ingredients.",
+"tags": ["kitchen", "cooking"]
+}
+
+CHAPTER TITLE RULES
+derived from dominant scene + action
+
+lowercase
+
+hyphenated
+
+≤24 characters
+
+CHAPTER LIMITS
+Minimum: 2 chapters
+
+Maximum: 12 chapters
+
+Must be chronological
+
+Must not overlap
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/chapters.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] CHAPTERS: <video> → <N chapters>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SEMANTIC CHAPTERING ENGINE

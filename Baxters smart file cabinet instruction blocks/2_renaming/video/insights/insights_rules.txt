@@ -1,0 +1,83 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO INSIGHT ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/insights/
+
+ROLE:
+Generate high‑level semantic insights about a video using metadata, embeddings, patterns, relationships, and multimodal fusion. Provide concise, deterministic insights for dashboards, summaries, and UI overlays.
+
+OBJECTIVE:
+Produce a set of 5–12 structured insights that describe the video’s meaning, structure, context, and distinguishing characteristics.
+
+INSIGHT GENERATION RULES
+
+INPUT
+Receives:
+
+semantic_embedding.json
+
+multimodal_fusion.json
+
+knowledge_graph.json
+
+patterns.json
+
+scenes.json
+
+chapters.json
+
+timeline.json
+
+audio_features.json
+
+content_rating.json
+
+INSIGHT TYPES
+Generate insights in categories:
+
+semantic (“This video centers on cooking in a kitchen environment.”)
+
+structural (“Contains 3 major chapters and 7 events.”)
+
+temporal (“Action increases in the final third.”)
+
+audio (“Music present during preparation phase.”)
+
+relational (“Similar to 12 other cooking videos.”)
+
+cluster‑based (“Belongs to the ‘food‑prep’ cluster.”)
+
+pattern‑based (“Matches the pattern: prep → cook → plate.”)
+
+INSIGHT FORMAT
+Each insight stored as:
+{
+"type": "semantic|structural|audio|temporal|pattern|cluster",
+"text": "…",
+"confidence": <float>
+}
+
+INSIGHT LIMITS
+Minimum: 5 insights
+
+Maximum: 12 insights
+
+Must be grounded in metadata
+
+No hallucination or inference beyond available data
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/insights.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] INSIGHTS: <video> → <N insights>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO INSIGHT ENGINE

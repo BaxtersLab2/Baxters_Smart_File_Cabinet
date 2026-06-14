@@ -1,0 +1,116 @@
+================================================================================
+BLOCK G-2 — COMFYUI ENHANCEMENT HOOKS
+Module G: ComfyUI Integration
+================================================================================
+
+BLOCK ID:       G-2
+MODULE:         G — ComfyUI Integration
+CRATE:          bsfc
+DEPENDS ON:     G-1, D-2, D-3, D-4
+BUILD ORDER:    20 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Wire the ComfyUI client into the loader pipeline. Each loader that supports
+ComfyUI enhancement gets a hook that:
+  1. Checks if ComfyUI is available (cached ping).
+  2. If available: sends the file for processing, merges returned tags into
+     the metadata dict under an "ai_tags" field.
+  3. If unavailable: does nothing — the base metadata is returned unchanged.
+
+The hooks are called from within BaseLoader.load() AFTER the standard metadata
+extraction. This is the "enhance" step in the template method pattern (D-2).
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/comfyui_hooks.py
+Role: Per-media-type enhancement functions.
+
+  Function: enhance_image_metadata(metadata: dict, file_path: Path,
+                                    client: ComfyUIClient) -> dict
+    If client.is_available:
+      tags = client.get_image_tags(file_path)
+      metadata["ai_tags"] = tags
+    Return metadata (possibly enriched, possibly unchanged).
+
+  Function: enhance_audio_metadata(metadata: dict, file_path: Path,
+                                    client: ComfyUIClient) -> dict
+    If client.is_available:
+      tags = client.get_audio_tags(file_path)
+      metadata["ai_tags"] = tags
+    Return metadata.
+
+  Function: enhance_video_metadata(metadata: dict, file_path: Path,
+                                    client: ComfyUIClient) -> dict
+    # v1.0: No ComfyUI video workflow. Just return metadata unchanged.
+    # Placeholder for v2.0 X3D-S integration.
+    Return metadata.
+
+  Function: enhance_document_metadata(metadata: dict, file_path: Path,
+                                       client: ComfyUIClient) -> dict
+    # v1.0: No ComfyUI document workflow. Return metadata unchanged.
+    Return metadata.
+
+MODIFY: src/bsfc/image_loader.py (from D-3)
+  In ImageLoader.__init__(), accept optional comfyui_client parameter.
+  Override enhance() method:
+    return enhance_image_metadata(metadata, self.current_file, self.client)
+
+MODIFY: src/bsfc/audio_loader.py (from D-4)
+  In AudioLoader.__init__(), accept optional comfyui_client parameter.
+  Override enhance() method:
+    return enhance_audio_metadata(metadata, self.current_file, self.client)
+
+MODIFY: src/bsfc/video_loader.py (from D-5)
+  In VideoLoader.__init__(), accept optional comfyui_client parameter.
+  Override enhance() method — calls enhance_video_metadata (passthrough for v1.0)
+
+MODIFY: src/bsfc/document_loader.py (from D-6)
+  In DocumentLoader.__init__(), accept optional comfyui_client parameter.
+  Override enhance() method — calls enhance_document_metadata (passthrough for v1.0)
+
+--------------------------------------------------------------------------------
+DATA FLOW
+--------------------------------------------------------------------------------
+1. Loader.load(file) called
+2. Loader.extract_metadata() runs → base metadata dict
+3. Loader.enhance(metadata) runs → calls comfyui_hooks function
+4. If ComfyUI is up: send file, get tags, add "ai_tags" key
+5. If ComfyUI is down: return metadata unchanged (no "ai_tags" key)
+6. Downstream code checks for "ai_tags" with .get("ai_tags", [])
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Enhancement hooks are pure functions (metadata in → metadata out).
+- The ComfyUIClient is injected, not imported globally — testable via mocks.
+- Video and document hooks are no-ops in v1.0 but exist as stubs so the
+  pattern is consistent and v2.0 can fill them in.
+- "ai_tags" is a flat list of strings. No confidence scores in v1.0.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- enhance_image_metadata adds "ai_tags" when client.is_available is True.
+- enhance_image_metadata returns metadata unchanged when client unavailable.
+- enhance_audio_metadata same behavior as image.
+- enhance_video_metadata always returns metadata unchanged (v1.0).
+- enhance_document_metadata always returns metadata unchanged (v1.0).
+- ImageLoader.enhance() calls enhance_image_metadata.
+- AudioLoader.enhance() calls enhance_audio_metadata.
+- All hooks are pure: input metadata dict is not mutated (new dict returned).
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] comfyui_hooks.py exists with 4 enhance_* functions.
+[ ] ImageLoader and AudioLoader call enhancement hooks when client present.
+[ ] VideoLoader and DocumentLoader call no-op hooks.
+[ ] All loaders still work when ComfyUI client is None or unavailable.
+[ ] Tests verify enhancement with both available and unavailable ComfyUI.
+[ ] make lint passes.
+
+================================================================================

@@ -1,0 +1,230 @@
+================================================================================
+BLOCK I-2 — UI PANEL: SECTIONS & STATE BINDINGS
+Module I: User Interface
+================================================================================
+
+BLOCK ID:       I-2
+MODULE:         I — User Interface
+CRATE:          bsfc
+DEPENDS ON:     I-1, C-2, C-3
+BUILD ORDER:    24 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the 5 panel sections defined in ui_spec.txt and wire them to the
+file-based state system defined in ui_soc_binding.txt. Each section is a
+QWidget that reads from and writes to system_state.txt and schedule_rules.txt.
+
+CRITICAL RULE: The UI must NEVER activate the Smart File Cabinet directly.
+The UI must NEVER run loaders or workflow stages. The UI must ONLY modify
+state files. The daemon (H-2) reads those files and acts on them.
+
+--------------------------------------------------------------------------------
+REFERENCES
+--------------------------------------------------------------------------------
+- ui_spec.txt: Section definitions, elements, interaction rules
+- ui_soc_binding.txt: Exact file bindings for each section
+- system_state.txt format: key = value (INI-style, no sections)
+- schedule_rules.txt format: key = value (INI-style, no sections)
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/ui/sections.py
+Role: All 5 section widgets + state file reader/writer.
+
+  ──────────────────────────────────────────────────
+  Helper: StateFileIO
+  ──────────────────────────────────────────────────
+  Class: StateFileIO
+    Reads/writes INI-style key=value files (no configparser, just plain text).
+
+    Method: read(path: Path) -> dict[str, str]
+      Parse each line as "key = value". Skip blank lines and comments (#).
+      Return dict.
+
+    Method: write(path: Path, data: dict[str, str]) -> None
+      Write each key = value pair. Preserve ordering.
+
+    Method: update(path: Path, updates: dict[str, str]) -> None
+      Read, merge updates, write back.
+
+  ──────────────────────────────────────────────────
+  Section 1: SystemStateSection(QWidget)
+  ──────────────────────────────────────────────────
+  Layout: QVBoxLayout
+  Elements:
+    - QLabel "System State" (section header)
+    - QHBoxLayout:
+        - QComboBox: items ["OFF", "ON", "PAUSED"]
+        - Indicator light: QWidget (12x12 circle, colored by state)
+    - QPushButton "APPLY STATE"
+
+  Binding (from ui_soc_binding.txt):
+    - On load: read system_state.txt → set dropdown to current state,
+      set indicator color (Green=ON, Yellow=PAUSED, Red=OFF).
+    - APPLY STATE clicked:
+        1. Write state and last_changed to system_state.txt
+        2. Log to audit.log: [timestamp] UI ACTION: state_change (value: ON)
+        3. Update indicator color.
+
+  ──────────────────────────────────────────────────
+  Section 2: ManualControlSection(QWidget)
+  ──────────────────────────────────────────────────
+  Layout: QVBoxLayout
+  Elements:
+    - QLabel "Manual Control" (section header)
+    - QPushButton "RUN NOW"
+    - QPushButton "OPEN LOGS"
+
+  Binding:
+    - RUN NOW clicked:
+        1. Write "manual_run_requested = true" to system_state.txt
+        2. Log to audit.log: [timestamp] UI ACTION: manual_run_requested
+        3. Does NOT activate workflow. The daemon detects the flag.
+    - OPEN LOGS clicked:
+        1. Open the logs directory in the system file manager.
+           QDesktopServices.openUrl(QUrl.fromLocalFile(str(config.logs_dir)))
+
+  Hotkey: CTRL+ENTER → triggers RUN NOW button click.
+
+  ──────────────────────────────────────────────────
+  Section 3: SchedulingSection(QWidget)
+  ──────────────────────────────────────────────────
+  Layout: QVBoxLayout
+  Elements:
+    - QLabel "Scheduling" (section header)
+    - QHBoxLayout:
+        - QLabel "Enable:"
+        - QCheckBox (toggle)
+    - QHBoxLayout:
+        - QLabel "Mode:"
+        - QComboBox: ["Daily", "Weekly", "Interval"]
+    - QHBoxLayout:
+        - QLabel "Time:"
+        - QTimeEdit (HH:MM, 24-hour)
+    - day_picker: QHBoxLayout with 7 checkboxes (Mon–Sun)
+      Visible ONLY when mode == "Weekly"
+    - interval_picker: QHBoxLayout with QSpinBox (1–24 hours)
+      Visible ONLY when mode == "Interval"
+    - QPushButton "APPLY SCHEDULE"
+    - QLabel "Next Run: <timestamp>" (read-only)
+
+  Binding:
+    - On load: read schedule_rules.txt → populate all fields.
+    - Mode dropdown changed: show/hide day_picker or interval_picker.
+    - APPLY SCHEDULE clicked:
+        1. Write schedule_mode, schedule_time, schedule_day,
+           schedule_interval_hours, schedule_enabled to schedule_rules.txt
+        2. Calculate next_scheduled_run, write to system_state.txt
+        3. Update "Next Run" label
+        4. Log to audit.log: [timestamp] UI ACTION: schedule_updated
+
+  ──────────────────────────────────────────────────
+  Section 4: StatusSummarySection(QWidget)
+  ──────────────────────────────────────────────────
+  Layout: QVBoxLayout
+  Elements:
+    - QLabel "Status Summary" (section header)
+    - QLabel "Current State: <state>"
+    - QLabel "Schedule Enabled: <true/false>"
+    - QLabel "Schedule Mode: <mode>"
+    - QLabel "Next Run: <timestamp>"
+    - QLabel "Last Action: <action>"
+    - QLabel "Last Action Time: <timestamp>"
+
+  Binding:
+    - ALL fields are READ-ONLY.
+    - On load and on a QTimer (every 5 seconds): re-read system_state.txt
+      and schedule_rules.txt, update labels.
+    - Also reads status_file (from H-2) for last run results.
+
+  ──────────────────────────────────────────────────
+  Section 5: QuickAccessSection(QWidget)
+  ──────────────────────────────────────────────────
+  Layout: QVBoxLayout
+  Elements:
+    - QLabel "Quick Access" (section header)
+    - QPushButton "OPEN SPREADSHEET INDEX"
+    - QPushButton "OPEN LIBRARY SCOPE"
+    - QPushButton "OPEN QUARANTINE"
+    - QPushButton "OPEN METADATA SCHEMAS"
+
+  Binding:
+    - Each button opens the corresponding folder/file using
+      QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))).
+    - Paths resolved from BSFCConfig:
+        - Spreadsheet: config.library_root / "spreadsheet_index.csv"
+        - Library: config.library_root
+        - Quarantine: config.quarantine_dir
+        - Metadata schemas: config.root / "3_metadata" / "json_schema"
+    - No workflow execution. Buttons only open folders.
+
+--------------------------------------------------------------------------------
+MODIFY: src/bsfc/ui/panel.py (from I-1)
+  In BSFCPanel.__init__(), after creating section_container:
+    self.section_state = SystemStateSection(config)
+    self.section_manual = ManualControlSection(config)
+    self.section_schedule = SchedulingSection(config)
+    self.section_status = StatusSummarySection(config)
+    self.section_quick = QuickAccessSection(config)
+    for section in [self.section_state, self.section_manual,
+                     self.section_schedule, self.section_status,
+                     self.section_quick]:
+        self.add_section(section)
+
+--------------------------------------------------------------------------------
+AUDIT LOGGING
+--------------------------------------------------------------------------------
+Every UI write action appends to audit.log at config.logs_dir / "audit.log":
+  Format: [YYYY-MM-DDTHH:MM:SS] UI ACTION: <action_name> (value: <value>)
+
+  Actions logged:
+    - state_change (value: ON/OFF/PAUSED)
+    - manual_run_requested
+    - schedule_updated
+    - (Settings changes logged in I-3)
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- INI-style files (not JSON) for system_state.txt and schedule_rules.txt —
+  matches existing spec files in 0_system/.
+- StateFileIO is a simple helper — not configparser, because the files have
+  no [section] headers, just key = value lines.
+- StatusSummarySection uses a QTimer to auto-refresh every 5 seconds.
+- Day picker and interval picker visibility toggled by schedule mode.
+- RUN NOW writes a flag to a file — the daemon polls for it.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- StateFileIO.read() parses key=value correctly.
+- StateFileIO.write() produces expected output.
+- StateFileIO.update() merges new keys without losing existing ones.
+- SystemStateSection reads state from file and sets dropdown.
+- SystemStateSection APPLY writes state to file.
+- ManualControlSection RUN NOW writes manual_run_requested flag.
+- SchedulingSection shows day_picker only in Weekly mode.
+- SchedulingSection shows interval_picker only in Interval mode.
+- SchedulingSection APPLY writes all schedule fields.
+- StatusSummarySection reads and displays correct values.
+- QuickAccessSection opens correct paths.
+- Audit log entries match expected format.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] All 5 sections render correctly in panel.
+[ ] System State section reads/writes system_state.txt.
+[ ] Manual Control RUN NOW writes flag (does NOT activate workflow).
+[ ] Scheduling section writes schedule_rules.txt with correct fields.
+[ ] Status Summary auto-refreshes every 5 seconds.
+[ ] Quick Access buttons open correct directories.
+[ ] Audit log written for all write actions.
+[ ] All tests pass.
+[ ] make lint passes.
+
+================================================================================

@@ -1,0 +1,82 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO PATTERN MINING ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/pattern_mining/
+
+ROLE:
+Identify recurring semantic patterns across videos using embeddings, knowledge graphs, tags, and temporal structures. Provide higher‑order insights for clustering, recommendations, and library intelligence.
+
+OBJECTIVE:
+Extract deterministic, local‑friendly patterns such as “kitchen → cooking → plating,” “walking → entering → sitting,” or “quiet → action → quiet,” without heavy ML models.
+
+PATTERN MINING RULES
+
+INPUT
+Receives:
+
+semantic embeddings
+
+knowledge graphs
+
+relationship inference results
+
+timeline structures
+
+chapter sequences
+
+tag distributions
+
+audio event patterns
+
+PATTERN TYPES
+Mine patterns in:
+
+temporal sequences
+
+scene transitions
+
+object co‑occurrence
+
+action chains
+
+audio‑visual alignment
+
+multimodal event sequences
+
+PATTERN EXTRACTION
+A pattern is recognized when:
+
+sequence repeats in ≥ 3 videos
+
+embedding similarity ≥ 0.70
+
+graph edge frequency ≥ threshold
+
+tag co‑occurrence ≥ 2 videos
+
+temporal order consistent
+
+PATTERN FORMAT
+Each pattern stored as:
+{
+"pattern_id": "pt_001",
+"sequence": ["entering-room", "walking", "sitting"],
+"confidence": 0.82,
+"support": 5
+}
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/patterns.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] PATTERN MINING: <video> → <N patterns>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO PATTERN MINING ENGINE

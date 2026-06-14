@@ -1,0 +1,90 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO TIMELINE & EVENT EXTRACTION ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/timeline/
+
+ROLE:
+Extract a coarse timeline of events from the video using keyframes, temporal fusion, and lightweight action cues. Provide a structured event list for indexing, search, and future automation.
+
+OBJECTIVE:
+Produce a deterministic event timeline without requiring heavy temporal models. Maintain reversibility and zero SOC activation.
+
+TIMELINE EXTRACTION RULES
+
+INPUT
+Receives:
+
+keyframes with timestamps
+
+frame‑level objects
+
+frame‑level scenes
+
+frame‑level actions
+
+temporal fusion metadata
+
+EVENT DETECTION
+Define an event when:
+
+object set changes significantly
+
+scene changes
+
+action changes
+
+motion peak detected
+
+embedding shift > 0.15
+
+EVENT FORMAT
+Each event stored as:
+{
+"timestamp": "00:00:05",
+"objects": ["..."],
+"scene": "...",
+"action": "...",
+"summary": "..."
+}
+
+EVENT SUMMARIES
+Generate 1‑sentence summaries:
+
+mention scene
+
+mention primary object(s)
+
+mention action if present
+
+avoid hallucination
+
+TIMELINE STRUCTURE
+Store in:
+/2_renaming/tmp/<videoID>/timeline.json
+
+Format:
+{
+"events": [ ... ],
+"event_count": N
+}
+
+OUTPUT
+Return:
+
+event list
+
+event summaries
+
+timeline metadata
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] TIMELINE: <video> → <N events>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO TIMELINE & EVENT EXTRACTION ENGINE

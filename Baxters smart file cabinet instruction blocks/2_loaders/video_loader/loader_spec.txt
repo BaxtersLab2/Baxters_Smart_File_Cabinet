@@ -1,0 +1,8 @@
+VIDEO LOADER SPEC
+
+Loader Type: Video
+Input: Video file path
+Process: Extract keyframes and route to image loader
+Output: JSON metadata conforming to video.json schema
+Output Location: /2_loaders/output/video/
+Keyframes Location: /2_loaders/output/video/keyframes/

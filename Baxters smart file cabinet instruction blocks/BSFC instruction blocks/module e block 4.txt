@@ -1,0 +1,121 @@
+================================================================================
+BLOCK E-4 — LIBRARY ORGANIZER
+Module E: Processing Pipeline
+================================================================================
+
+BLOCK ID:       E-4
+MODULE:         E — Processing Pipeline
+CRATE:          bsfc
+DEPENDS ON:     E-3
+BUILD ORDER:    16 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the library scope organizer per library_rules.txt. Takes a processed
+file with normalized metadata and assigns it a semantic path within the library
+structure. Creates symlinks by default (files stay in place, links go to
+library). All actions are logged and reversible.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/library_organizer.py
+Role: Assign semantic library paths and create symlinks.
+
+  Class: LibraryOrganizer
+    Constructor: LibraryOrganizer(config: BSFCConfig, logger: BSFCLogger)
+
+    Method: compute_library_path(file_path: Path, metadata: dict,
+                                  file_type: str) -> Path
+      Determines the destination path within config.library_dir based on type:
+
+      Audio:
+        library_dir / "audio" / <instrument> / <genre> / <bpm> /
+        Fallbacks: "unknown_instrument", "unknown_genre", "unknown_bpm"
+        Fields from metadata: instrument, genre, bpm
+
+      Image:
+        library_dir / "images" / <primary_subject> / <primary_tag> /
+        Fallbacks: "unknown_subject", "untagged"
+        Fields: subjects[0], tags[0]
+
+      Video:
+        library_dir / "video" / <primary_tag> /
+        Fallback: "untagged"
+        Fields: tags[0]
+
+      Document:
+        library_dir / "documents" / <topic> /
+        Fallback: "general"
+        Fields: keywords[0]
+
+      Code:
+        library_dir / "code" / <language> / <module_type> /
+        Fallbacks: "unknown_language", "misc"
+        Language inferred from extension if not in metadata.
+
+      Unassigned (no metadata or unknown type):
+        library_dir / "_unassigned" /
+
+      Returns the full destination path including the filename.
+
+    Method: place(file_path: Path, metadata: dict, file_type: str) -> Path
+      1. Compute library path
+      2. Create destination directory (mkdir parents=True, exist_ok=True)
+      3. Create symlink at destination pointing to original file
+      4. If name conflict: append _v2, _v3, etc. to link name
+      5. Log: log_action("library_organizer", "place", str(file_path),
+                         f"link={destination}")
+      6. Return the symlink path
+
+    Method: place_batch(records: list[dict]) -> dict
+      Each record: {"file_path": Path, "metadata": dict, "file_type": str}
+      Returns:
+        {
+          "total": int,
+          "placed": int,
+          "unassigned": int,
+          "details": [ {"file": str, "library_path": str} ]
+        }
+
+    Static method: sanitize_dirname(name: str) -> str
+      Cleans a metadata value for use as a directory name:
+      - Lowercase
+      - Replace spaces with underscores
+      - Remove characters not in [a-z0-9_-]
+      - Truncate to 64 characters
+      - If empty after cleaning, return fallback
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Symlinks by default (not hard links, not copies). This keeps the original
+  file in place and the library as a navigable view. On Windows, symlinks may
+  require elevated permissions — acceptable for v1.0.
+- sanitize_dirname() prevents filesystem issues from weird metadata values.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- compute_library_path() returns correct path for audio with full metadata.
+- compute_library_path() uses fallbacks when metadata fields are missing.
+- compute_library_path() returns _unassigned for unknown type.
+- place() creates symlink at correct location.
+- place() handles name conflicts with _v2 suffix.
+- sanitize_dirname("Trap Music!!") returns "trap_music".
+- sanitize_dirname("") returns the fallback string.
+- place_batch() processes multiple files correctly.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] All 6 file type routing rules implemented per library_rules.txt.
+[ ] Symlinks created correctly.
+[ ] Name conflict resolution works.
+[ ] sanitize_dirname() cleans all edge cases.
+[ ] All tests in test_library.py pass.
+[ ] make lint passes.
+
+================================================================================

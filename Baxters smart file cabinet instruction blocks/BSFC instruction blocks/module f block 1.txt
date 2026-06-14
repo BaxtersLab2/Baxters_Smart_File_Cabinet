@@ -1,0 +1,96 @@
+================================================================================
+BLOCK F-1 — TIMELINE ENGINE
+Module F: Timeline & Search
+================================================================================
+
+BLOCK ID:       F-1
+MODULE:         F — Timeline & Search
+CRATE:          bsfc
+DEPENDS ON:     E-4
+BUILD ORDER:    17 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the timeline engine per timeline_map.txt and timeline_schema.json.
+Assigns each processed file a temporal bucket (YYYY/MM/DD/HH) based on file
+timestamps. Maintains a timeline index (JSON file) for chronological browsing.
+No file movement occurs — timeline is a metadata index only.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/timeline_engine.py
+Role: Temporal bucketing and timeline index management.
+
+  Class: TimelineEngine
+    Constructor: TimelineEngine(config: BSFCConfig, logger: BSFCLogger)
+
+    Method: compute_bucket(file_path: Path) -> str
+      Determines the YYYY/MM/DD/HH bucket using timestamp priority:
+        1. Current time (imported_date — when BSFC processes the file)
+        2. File creation time (stat().st_ctime or st_birthtime)
+        3. File modification time (stat().st_mtime)
+      If all timestamps are unavailable: return "unknown"
+      Returns string like "2026/03/31/14"
+
+    Method: create_timeline_entry(file_path: Path, metadata: dict,
+                                   file_type: str) -> dict
+      Returns a dict conforming to timeline_schema.json:
+        {
+          "file_id": <sha256 hash of file path string>,
+          "file_name": <filename>,
+          "file_type": <type string>,
+          "timeline_bucket": <YYYY/MM/DD/HH>,
+          "created_date": <ISO timestamp or null>,
+          "modified_date": <ISO timestamp or null>,
+          "imported_date": <current ISO timestamp>,
+          "library_path": <from metadata if available, else null>,
+          "tags": <from metadata if available, else []>,
+          "metadata_summary": <brief text summary of key metadata fields>
+        }
+
+    Method: add_to_index(entry: dict) -> None
+      Appends the timeline entry to the timeline index file:
+        config.timeline_dir / "timeline_index.json"
+      The index is a JSON array of entries. Reads existing, appends, writes.
+      If the index does not exist, creates it with [entry].
+      Logs: log_action("timeline", "index", entry["file_name"], bucket)
+
+    Method: process_batch(records: list[dict]) -> dict
+      Each record: {"file_path": Path, "metadata": dict, "file_type": str}
+      Creates timeline entries and adds them all to the index.
+      Returns:
+        {
+          "total": int,
+          "indexed": int,
+          "buckets_used": [str, ...]
+        }
+
+    Method: query_bucket(bucket: str) -> list[dict]
+      Returns all timeline entries matching the given bucket prefix.
+      Supports partial match: "2026" returns all 2026 entries,
+      "2026/03" returns all March 2026 entries, etc.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- compute_bucket() returns correctly formatted YYYY/MM/DD/HH string.
+- compute_bucket() returns "unknown" when timestamps unavailable (mock stat).
+- create_timeline_entry() returns dict with all schema fields.
+- add_to_index() creates index file if it doesn't exist.
+- add_to_index() appends to existing index without corruption.
+- query_bucket("2026/03") returns matching entries.
+- process_batch() indexes multiple files correctly.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] Bucket computation follows the timestamp priority order.
+[ ] Timeline index file is valid JSON after every write.
+[ ] query_bucket() supports prefix matching.
+[ ] All tests in test_timeline.py pass.
+[ ] make lint passes.
+
+================================================================================

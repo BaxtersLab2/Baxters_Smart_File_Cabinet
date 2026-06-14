@@ -1,0 +1,16 @@
+{
+  "initial_focus": "state_dropdown",
+  "tab_order": [
+    "state_dropdown",
+    "apply_state_button",
+    "run_now_button",
+    "enable_schedule_toggle",
+    "schedule_mode_dropdown",
+    "time_picker",
+    "day_picker",
+    "interval_picker",
+    "apply_schedule_button",
+    "settings_button"
+  ],
+  "focus_trap": true
+}

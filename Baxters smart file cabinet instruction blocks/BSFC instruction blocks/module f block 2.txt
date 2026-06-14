@@ -1,0 +1,96 @@
+================================================================================
+BLOCK F-2 — SEARCH ENGINE (TAG MATCH)
+Module F: Timeline & Search
+================================================================================
+
+BLOCK ID:       F-2
+MODULE:         F — Timeline & Search
+CRATE:          bsfc
+DEPENDS ON:     F-1
+BUILD ORDER:    18 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the minimal search engine per the final instruction manual search
+spec. v1.0 implements Tier 1 only: tag matching. Tier 2 (scene/action match)
+and Tier 3 (embedding similarity) are deferred to v2.0 but the interface is
+designed to accommodate them later.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/search_engine.py
+Role: Tag-based search across indexed metadata.
+
+  Class: SearchEngine
+    Constructor: SearchEngine(config: BSFCConfig, logger: BSFCLogger)
+
+    Method: load_index() -> list[dict]
+      Loads all metadata JSON files from all loader output directories:
+        config.loader_output_audio, config.loader_output_image,
+        config.loader_output_video, config.loader_output_document
+      Returns list of metadata dicts.
+      Caches the index in memory. Call reload() to refresh.
+
+    Method: reload() -> None
+      Clears cached index and reloads from disk.
+
+    Method: search(query: str) -> dict
+      Input: free-text query string.
+      Process:
+        1. Parse query into keywords (lowercase, split on whitespace).
+        2. For each indexed metadata record, compute tag_match_count:
+           count of query keywords that appear in the record's "tags" list.
+        3. Rank results by tag_match_count descending.
+        4. Filter: only return results with tag_match_count >= 1.
+      Returns search output per spec format:
+        {
+          "results": [
+            {
+              "file": <file_path>,
+              "score": <float — normalized match count>,
+              "matched_tags": [<tag>, ...],
+              "matched_scene": null,       (v2.0)
+              "matched_action": null       (v2.0)
+            }
+          ],
+          "query_terms": [<keyword>, ...],
+          "search_mode": "tags"
+        }
+
+    Method: search_by_type(query: str, file_type: str) -> dict
+      Same as search() but filters results to only the given file type.
+      file_type: "audio", "image", "video", "document"
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- v1.0 is tag-match only. The search output format includes matched_scene
+  and matched_action fields (set to null) for forward compatibility with v2.0.
+- Score is normalized: tag_match_count / len(query_terms). A perfect match = 1.0.
+- No stemming or fuzzy matching in v1.0 — exact substring match on tags.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- load_index() reads all metadata JSON files from output directories.
+- search("trap kick") finds audio files tagged with "trap" and "kick".
+- search() returns empty results for unmatched query.
+- search() ranks files with more tag matches higher.
+- search_by_type() filters correctly.
+- Output format matches the spec JSON structure.
+- reload() refreshes the cached index.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] Tag-match search works across all indexed metadata.
+[ ] Results ranked by tag match count.
+[ ] Output format matches final_instruction_manual search spec.
+[ ] search_by_type() filters correctly.
+[ ] All tests in test_search.py pass.
+[ ] make lint passes.
+
+================================================================================

@@ -1,0 +1,20 @@
+DUPLICATE DETECTION RULES
+
+A file is considered a duplicate if ANY of the following conditions are met:
+
+1. HASH MATCH (PRIMARY RULE)
+   - Two or more files share the same SHA-256 hash.
+   - These are guaranteed duplicates.
+
+2. SIZE + NAME SIMILARITY
+   - File sizes match exactly AND
+   - Filenames are >= 85% similar (Levenshtein similarity).
+
+3. METADATA SIMILARITY (LOADER OUTPUT)
+   - Audio: same instrument, same BPM, same key, same duration.
+   - Image: same resolution, same subjects, same embedding reference.
+   - Document: same title, same summary, same keywords.
+   - Video: same duration, same resolution, same keyframes hash.
+
+4. EXTENSION-INDEPENDENT MATCH
+   - Same hash after transcoding normalization (e.g., .wav vs .mp3).

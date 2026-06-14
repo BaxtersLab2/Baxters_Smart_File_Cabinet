@@ -1,0 +1,11 @@
+{
+  "sfc_state_dropdown": "handle_state_change",
+  "sfc_apply_state_button": "handle_apply_state",
+  "sfc_run_now_button": "handle_run_now",
+  "sfc_enable_schedule_toggle": "handle_schedule_toggle",
+  "sfc_schedule_mode_dropdown": "handle_schedule_mode",
+  "sfc_time_picker": "handle_time_change",
+  "sfc_day_picker": "handle_day_change",
+  "sfc_interval_picker": "handle_interval_change",
+  "sfc_apply_schedule_button": "handle_apply_schedule"
+}

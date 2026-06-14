@@ -1,0 +1,26 @@
+{
+  "success": {
+    "background": "rgba(0, 255, 156, 0.15)",
+    "border": "#00FF9C",
+    "text": "#FFFFFF",
+    "duration_ms": 2200
+  },
+  "warning": {
+    "background": "rgba(255, 217, 61, 0.15)",
+    "border": "#FFD93D",
+    "text": "#FFFFFF",
+    "duration_ms": 2600
+  },
+  "error": {
+    "background": "rgba(255, 77, 77, 0.15)",
+    "border": "#FF4D4D",
+    "text": "#FFFFFF",
+    "duration_ms": 3000
+  },
+  "info": {
+    "background": "rgba(0, 224, 255, 0.15)",
+    "border": "#00E0FF",
+    "text": "#FFFFFF",
+    "duration_ms": 2000
+  }
+}

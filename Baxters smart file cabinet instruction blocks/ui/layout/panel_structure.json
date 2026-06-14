@@ -1,0 +1,13 @@
+{
+  "root": {
+    "type": "panel",
+    "id": "sfc_panel",
+    "children": [
+      "section_system_state",
+      "section_manual_control",
+      "section_scheduling",
+      "section_status_summary",
+      "section_quick_access"
+    ]
+  }
+}

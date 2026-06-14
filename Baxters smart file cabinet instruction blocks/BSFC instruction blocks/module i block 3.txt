@@ -1,0 +1,205 @@
+================================================================================
+BLOCK I-3 — UI PANEL: SETTINGS & ACCESSIBILITY
+Module I: User Interface
+================================================================================
+
+BLOCK ID:       I-3
+MODULE:         I — User Interface
+CRATE:          bsfc
+DEPENDS ON:     I-1, I-2
+BUILD ORDER:    25 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the settings drawer (right-side slide-out panel) and accessibility
+modes. The settings drawer is defined in settings/settings_panel.json and
+provides appearance, accessibility, behavior, persistence, and about sections.
+
+Accessibility modes are defined in accessibility/accessibility_modes.json:
+  - high_contrast: Swap to high-contrast color palette
+  - reduced_motion: Disable all animations (set durations to 0)
+  - large_text: Scale font size by 1.5×
+  - screen_reader_labels: Add aria-like labels to all interactive widgets
+
+--------------------------------------------------------------------------------
+REFERENCES
+--------------------------------------------------------------------------------
+- settings/settings_panel.json: Drawer position (right), width (280px), sections
+- settings/settings_bindings.json: Which keys write to user_preferences.json
+- accessibility/accessibility_modes.json: 4 accessibility toggles
+- layout/layout_rules.json: Panel width constraints
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/ui/settings_drawer.py
+Role: Right-side slide-out settings panel.
+
+  Class: SettingsDrawer(QWidget)
+    Constructor: SettingsDrawer(parent: BSFCPanel, config: BSFCConfig)
+      - Fixed width: 280px
+      - Positioned at right edge of parent panel
+      - Starts hidden (off-screen)
+      - Slide-in/out animation: 150ms horizontal
+
+    Method: toggle() -> None
+      If hidden: slide in from right edge.
+      If visible: slide out to right edge.
+
+    ──────────────────────────────────────────────
+    Section: Appearance
+    ──────────────────────────────────────────────
+    Elements:
+      - QLabel "Appearance"
+      - QComboBox "Theme": ["Dark (Default)", "Light", "System"]
+        Writes to user_preferences.json → key "theme"
+      - Color picker (QColorDialog trigger button): Accent color override
+        Writes to user_preferences.json → key "accent_override"
+        Default: #00E0FF
+      - QSlider "Font Scale": 0.8 – 2.0 (step 0.1)
+        Writes to user_preferences.json → key "font_scale"
+
+    ──────────────────────────────────────────────
+    Section: Accessibility
+    ──────────────────────────────────────────────
+    Elements:
+      - QLabel "Accessibility"
+      - QCheckBox "High Contrast"
+        When checked: apply high-contrast QSS overrides (white text on black,
+        bright yellow accent, thick 2px borders)
+      - QCheckBox "Reduced Motion"
+        When checked: set all animation durations to 0ms
+      - QCheckBox "Large Text"
+        When checked: multiply all font sizes by 1.5
+      - QCheckBox "Screen Reader Labels"
+        When checked: set QAccessibleWidget names on all interactive elements
+        (already the default — this toggle exists for explicitly disabling)
+
+    All accessibility values write to user_preferences.json under keys:
+      high_contrast, reduced_motion, large_text, screen_reader_labels
+
+    ──────────────────────────────────────────────
+    Section: Behavior
+    ──────────────────────────────────────────────
+    Elements:
+      - QLabel "Behavior"
+      - QCheckBox "Always on Top"
+        Toggles Qt.WindowType.WindowStaysOnTopHint
+        Writes to user_preferences.json → key "always_on_top"
+      - QCheckBox "Start Minimized"
+        Writes to user_preferences.json → key "start_minimized"
+      - QSpinBox "Status Refresh (sec)": 1–60 (default 5)
+        Writes to user_preferences.json → key "status_refresh_seconds"
+        Updates StatusSummarySection QTimer interval.
+
+    ──────────────────────────────────────────────
+    Section: Persistence
+    ──────────────────────────────────────────────
+    Elements:
+      - QLabel "Persistence"
+      - QCheckBox "Remember Window Position"
+        Writes to user_preferences.json → key "remember_position"
+        On panel close: save geometry. On open: restore geometry.
+      - QCheckBox "Remember Window Size"
+        Writes to user_preferences.json → key "remember_size"
+      - QPushButton "Reset to Defaults"
+        Resets user_preferences.json to factory defaults.
+
+    ──────────────────────────────────────────────
+    Section: About
+    ──────────────────────────────────────────────
+    Elements:
+      - QLabel "About"
+      - QLabel "Baxters Smart File Cabinet"
+      - QLabel "Version: <version>"
+      - QLabel "Author: Baxter"
+      - QLabel "License: Proprietary"
+
+FILE: src/bsfc/ui/preferences.py
+Role: User preferences persistence.
+
+  Class: UserPreferences
+    Constructor: UserPreferences(path: Path)
+      - path: ~/.config/bsfc/user_preferences.json (default)
+      - Load from disk if exists, else use DEFAULTS.
+
+    DEFAULTS = {
+        "theme": "dark",
+        "accent_override": "#00E0FF",
+        "font_scale": 1.0,
+        "high_contrast": False,
+        "reduced_motion": False,
+        "large_text": False,
+        "screen_reader_labels": True,
+        "always_on_top": True,
+        "start_minimized": False,
+        "status_refresh_seconds": 5,
+        "remember_position": True,
+        "remember_size": True,
+        "window_x": None,
+        "window_y": None,
+        "window_width": 360,
+        "window_height": 600,
+    }
+
+    Method: get(key: str) -> Any
+    Method: set(key: str, value: Any) -> None
+      Updates in-memory dict and writes to disk.
+    Method: reset() -> None
+      Resets to DEFAULTS, writes to disk.
+    Method: save() -> None
+      Write JSON to path.
+    Method: load() -> None
+      Read JSON from path, merge with DEFAULTS for missing keys.
+
+MODIFY: src/bsfc/ui/panel.py (from I-1)
+  - In __init__(), load UserPreferences. Apply:
+      - always_on_top → window flag
+      - start_minimized → initial visibility
+      - window geometry → position/size
+      - font_scale, high_contrast, reduced_motion → stylesheet adjustments
+  - On close: save geometry if remember_position/remember_size.
+  - Add a gear icon button in title bar → toggles SettingsDrawer.
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- user_preferences.json is a single flat JSON file in ~/.config/bsfc/.
+- Preferences are loaded at startup, saved on every change.
+- Accessibility modes apply immediately — no restart needed.
+- Reduced motion disables all QPropertyAnimation durations (set to 0ms).
+- High contrast overrides the QSS stylesheet completely.
+- The settings drawer slides over the panel content, not alongside it.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- UserPreferences loads from file.
+- UserPreferences uses defaults when file missing.
+- UserPreferences.set() persists to disk.
+- UserPreferences.reset() restores defaults.
+- SettingsDrawer toggle slides in and out.
+- High contrast checkbox applies high-contrast QSS.
+- Reduced motion checkbox sets animation durations to 0.
+- Large text checkbox scales font sizes.
+- Always on top checkbox toggles window flag.
+- Remember position saves/restores geometry.
+- Reset to Defaults button calls preferences.reset().
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] Settings drawer slides in/out from right edge.
+[ ] Appearance section: theme, accent color, font scale all work.
+[ ] Accessibility section: all 4 modes apply instantly.
+[ ] Behavior section: always on top, start minimized, refresh interval.
+[ ] Persistence section: window geometry remembered across sessions.
+[ ] About section displays version info.
+[ ] UserPreferences reads/writes JSON.
+[ ] All settings changes logged to audit.log.
+[ ] All tests pass.
+[ ] make lint passes.
+
+================================================================================

@@ -1,0 +1,89 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO QUALITY ASSESSMENT ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/quality/
+
+ROLE:
+Evaluate the technical quality of each video using lightweight, deterministic metrics. Provide a structured quality profile for filtering, sorting, and compression decisions.
+
+OBJECTIVE:
+Produce a consistent quality score and breakdown without requiring heavy ML models or subjective judgments.
+
+QUALITY ASSESSMENT RULES
+
+INPUT
+Receives:
+
+raw video metadata (resolution, bitrate, fps, codec)
+
+keyframes
+
+audio_features.json
+
+timeline.json
+
+analytics.json
+
+QUALITY DIMENSIONS
+Compute:
+
+sharpness score
+
+noise level
+
+compression artifacts
+
+motion clarity
+
+color consistency
+
+audio clarity
+
+bitrate adequacy
+
+dropped frame estimate
+
+SCORING
+Each dimension scored 0.0–1.0.
+Overall quality score = weighted average:
+
+sharpness 25%
+
+noise 15%
+
+motion clarity 20%
+
+color consistency 10%
+
+audio clarity 15%
+
+bitrate adequacy 15%
+
+OUTPUT FORMAT
+Store as:
+/2_renaming/tmp/<videoID>/quality.json
+
+Format:
+{
+"quality_score": <float>,
+"dimensions": {
+"sharpness": <float>,
+"noise": <float>,
+"motion_clarity": <float>,
+"color_consistency": <float>,
+"audio_clarity": <float>,
+"bitrate_adequacy": <float>
+}
+}
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] QUALITY: <video> → score <value>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO QUALITY ASSESSMENT ENGINE

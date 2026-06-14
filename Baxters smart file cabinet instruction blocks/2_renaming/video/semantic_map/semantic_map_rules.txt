@@ -1,0 +1,90 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SEMANTIC MAP ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/semantic_map/
+
+ROLE:
+Generate a global semantic map of the entire video library using embeddings, clusters, neighborhoods, and similarity graphs. Provide a structured, spatial representation of semantic space for navigation and analysis.
+
+OBJECTIVE:
+Produce a deterministic 2D or 3D semantic layout (UMAP‑like or PCA‑like) that visually organizes videos by meaning, without requiring heavy ML libraries.
+
+SEMANTIC MAP RULES
+
+INPUT
+Receives:
+
+embeddings.csv
+
+similarity_graph.json
+
+cluster assignments
+
+neighborhoods.json
+
+semantic signatures
+
+patterns.json
+
+DIMENSION REDUCTION
+Use lightweight, deterministic reduction:
+
+PCA (2D or 3D)
+
+fallback: t‑SNE‑lite (deterministic seed)
+
+fallback: grid‑based semantic tiling
+
+MAP COORDINATES
+Each video receives coordinates:
+{
+"file": "<filename>",
+"x": <float>,
+"y": <float>,
+"z": <float optional>,
+"cluster_id": "<cluster>"
+}
+
+MAP STRUCTURE
+Store map as:
+/library/index/semantic_map.json
+
+Format:
+{
+"coordinates": [...],
+"dimensions": 2|3,
+"clusters": {...},
+"neighborhoods": {...}
+}
+
+MAP PROPERTIES
+Compute:
+
+cluster centroids
+
+semantic density regions
+
+outliers
+
+semantic drift over time
+
+OUTPUT
+Return:
+
+semantic coordinates
+
+cluster overlays
+
+neighborhood overlays
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] SEMANTIC MAP: updated
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SEMANTIC MAP ENGINE

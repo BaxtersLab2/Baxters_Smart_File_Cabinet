@@ -1,0 +1,47 @@
+{
+  "panel": {
+    "width": 360,
+    "min_width": 280,
+    "max_width": 480,
+    "padding": "md",
+    "spacing": "md",
+    "border_radius": "medium",
+    "shadow": "panel",
+    "background": "background"
+  },
+
+  "section": {
+    "padding": "sm",
+    "spacing": "sm",
+    "border_radius": "small",
+    "background": "rgba(255,255,255,0.03)"
+  },
+
+  "row": {
+    "type": "horizontal",
+    "spacing": "sm",
+    "align": "center"
+  },
+
+  "column": {
+    "type": "vertical",
+    "spacing": "sm",
+    "align": "stretch"
+  },
+
+  "dropdown": {
+    "height": 32,
+    "border_radius": "small"
+  },
+
+  "button": {
+    "height": 32,
+    "border_radius": "small",
+    "shadow": "button"
+  },
+
+  "indicator_light": {
+    "size": 12,
+    "border_radius": 6
+  }
+}

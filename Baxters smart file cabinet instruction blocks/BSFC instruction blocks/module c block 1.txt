@@ -1,0 +1,102 @@
+================================================================================
+BLOCK C-1 — ERROR TYPES & CONSTANTS
+Module C: Core / Shared
+================================================================================
+
+BLOCK ID:       C-1
+MODULE:         C — Core / Shared
+CRATE:          bsfc
+DEPENDS ON:     B-1
+BUILD ORDER:    4 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Define all error types, exception hierarchy, and shared constants used across
+every module. This is the vocabulary of the project — no business logic.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/errors.py
+Role: Exception hierarchy for the entire application.
+
+  Classes:
+    - BSFCError(Exception)
+        Base exception for all BSFC errors.
+
+    - IntakeError(BSFCError)
+        Raised when file classification fails.
+        Fields: file_path (str), reason (str)
+
+    - LoaderError(BSFCError)
+        Raised when a loader cannot extract metadata.
+        Fields: file_path (str), loader_type (str), reason (str)
+
+    - MetadataError(BSFCError)
+        Raised when metadata normalization or validation fails.
+        Fields: file_path (str), reason (str)
+
+    - DuplicateError(BSFCError)
+        Raised when duplicate resolution encounters an unrecoverable issue.
+        Fields: file_path (str), reason (str)
+
+    - QuarantineError(BSFCError)
+        Raised when a file cannot be moved to quarantine.
+        Fields: file_path (str), target (str), reason (str)
+
+    - ComfyUIError(BSFCError)
+        Raised when ComfyUI server communication fails.
+        Fields: endpoint (str), reason (str)
+
+    - StateError(BSFCError)
+        Raised when system state file is corrupt or unreadable.
+        Fields: reason (str)
+
+FILE: src/bsfc/config.py (constants section only — full config in C-2)
+Role: Shared constants.
+
+  Constants:
+    VERSION = "1.0.0"
+    APP_NAME = "Baxters Smart File Cabinet"
+
+    FILE_TYPES — dict mapping category to list of extensions:
+      "audio":    ["wav", "mp3", "flac", "aac", "ogg", "m4a"]
+      "image":    ["jpg", "jpeg", "png", "gif", "bmp", "tiff", "webp", "svg"]
+      "video":    ["mp4", "avi", "mkv", "mov", "wmv", "flv", "webm"]
+      "document": ["txt", "pdf", "doc", "docx", "rtf", "odt", "md"]
+      "code":     ["py", "js", "java", "cpp", "c", "html", "css", "php", "rb", "go", "rs", "ts"]
+
+    JUNK_EXTENSIONS — set of junk file extensions:
+      {".tmp", ".temp", ".cache", ".partial", ".download", ".crdownload", ".part"}
+
+    JUNK_FILENAMES — set of system noise filenames:
+      {"Desktop.ini", "Thumbs.db", ".DS_Store", "Icon\r"}
+
+    JUNK_THUMBNAIL_KEYWORDS — set:
+      {"thumb", "thumbnail", "preview", "small", "tiny"}
+
+    JUNK_THUMBNAIL_MAX_BYTES = 50 * 1024  (50 KB)
+
+    DUPLICATE_NAME_SIMILARITY_THRESHOLD = 0.85
+
+    LOG_MAX_BYTES = 10 * 1024 * 1024  (10 MB)
+
+    COMFYUI_DEFAULT_HOST = "127.0.0.1"
+    COMFYUI_DEFAULT_PORT = 8188
+    COMFYUI_TIMEOUT_SECONDS = 30
+
+    LOADER_VERSION = "1.0.0"
+
+    TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] src/bsfc/errors.py defines all exception classes with correct inheritance.
+[ ] src/bsfc/config.py defines all constants listed above.
+[ ] python3 -c "from bsfc.errors import *; from bsfc.config import *" works.
+[ ] No circular imports.
+
+================================================================================

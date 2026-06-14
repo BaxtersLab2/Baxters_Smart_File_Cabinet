@@ -1,0 +1,81 @@
+UI SPEC: SMART FILE CABINET FLOATING CONTROL PANEL
+
+COMPONENT TYPE: Floating Panel (Draggable, Resizable, Collapsible)
+
+PANEL BEHAVIOR
+- Draggable floating window
+- Resizable
+- Collapsible to a thin bar
+- Toggle hotkey: CTRL + SHIFT + F
+- Always-on-top (optional)
+- Smooth fade-in/out animation
+- Rounded corners, semi-transparent background
+
+PANEL SECTIONS
+
+SECTION 1: SYSTEM STATE
+UI ELEMENTS:
+- Dropdown: [ OFF | ON | PAUSED ]
+- Button: APPLY STATE
+- Indicator Light:
+    - Green = ON
+    - Yellow = PAUSED
+    - Red = OFF
+
+SECTION 2: MANUAL CONTROL
+UI ELEMENTS:
+- Button: RUN NOW (one full workflow pass)
+- Button: CLEAR QUEUE (optional future feature)
+- Button: OPEN LOGS (opens /8_logs/ folder)
+
+SECTION 3: SCHEDULING
+UI ELEMENTS:
+- Toggle: ENABLE SCHEDULE [ON/OFF]
+- Dropdown: SCHEDULE MODE
+    - Daily
+    - Weekly
+    - Interval
+- Time Picker: HH:MM (24-hour)
+- Day Picker (visible only in Weekly mode):
+    - Monday–Sunday
+- Interval Picker (visible only in Interval mode):
+    - Hours: [1–24]
+- Button: APPLY SCHEDULE
+- Text: Next Scheduled Run: <timestamp>
+
+SECTION 4: STATUS SUMMARY
+UI ELEMENTS:
+- Text: Current State: <state>
+- Text: Schedule Enabled: <true/false>
+- Text: Schedule Mode: <mode>
+- Text: Next Run: <timestamp>
+- Text: Last Action: <action>
+- Text: Last Action Time: <timestamp>
+
+SECTION 5: QUICK ACCESS
+UI ELEMENTS:
+- Button: OPEN SPREADSHEET INDEX
+- Button: OPEN LIBRARY SCOPE
+- Button: OPEN QUARANTINE
+- Button: OPEN METADATA SCHEMAS
+
+INTERACTION RULES
+1. Changing the state dropdown updates system_state.txt.
+2. Applying schedule updates schedule_rules.txt.
+3. RUN NOW temporarily switches to ON, performs one pass, then returns to previous state.
+4. All actions write to audit.log.
+5. No destructive actions are exposed in the UI.
+
+VISUAL STYLE
+- Minimalist, modern, semi-transparent
+- Rounded 8px corners
+- Soft shadow
+- Accent color: electric cyan (#00E0FF)
+- Font: Inter or system default
+- Smooth 150ms transitions
+- Icons: simple line icons (pause, play, clock, folder)
+
+HOTKEYS
+CTRL + SHIFT + F → Toggle panel
+ESC → Collapse panel
+CTRL + ENTER → RUN NOW

@@ -1,0 +1,179 @@
+================================================================================
+BLOCK H-1 — ORCHESTRATOR (PIPELINE RUNNER)
+Module H: Core Pipeline
+================================================================================
+
+BLOCK ID:       H-1
+MODULE:         H — Core Pipeline
+CRATE:          bsfc
+DEPENDS ON:     D-1, D-2, D-3, D-4, D-5, D-6, E-1, E-2, E-3, E-4, F-1, F-2, G-1, G-2, C-3
+BUILD ORDER:    21 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+The orchestrator is the heart of BSFC. It chains every stage in the correct
+order, passing data between them. It is the single entry point for processing
+a batch of files from a watched directory or a manual trigger.
+
+Pipeline stages in order:
+  1. INTAKE:      Scan source directory → classify files by extension (D-1)
+  2. LOAD:        Route each file to correct loader → extract metadata (D-2..D-6)
+  3. NORMALIZE:   Standardize metadata keys/values (E-1)
+  4. DEDUPLICATE: Check for duplicate files, quarantine matches (E-2)
+  5. JUNK FILTER: Classify unwanted files, quarantine junk (E-3)
+  6. ORGANIZE:    Assign semantic destination path, move/link files (E-4)
+  7. TIMELINE:    Create YYYY/MM/DD/HH symlinks and update index (F-1)
+  8. SEARCH INDEX: Update tag index for search (F-2)
+  9. LOG:         Write summary to log engine (C-3)
+
+If any stage raises a recoverable error, the file is quarantined and the
+pipeline continues to the next file. Only critical (infrastructure) errors
+stop the entire run.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/orchestrator.py
+Role: Pipeline runner — chains all processing stages.
+
+  Class: Orchestrator
+    Constructor: Orchestrator(config: BSFCConfig, logger: BSFCLogger,
+                              system_state: SystemState,
+                              comfyui_client: ComfyUIClient | None = None)
+
+    Stores references to:
+      - IntakeBlaster (from D-1)
+      - Loader registry: {media_type: LoaderInstance} (D-2..D-6)
+      - MetadataNormalizer (E-1)
+      - DuplicateResolver (E-2)
+      - JunkFilter (E-3)
+      - LibraryOrganizer (E-4)
+      - TimelineEngine (F-1)
+      - SearchEngine (F-2)
+      - BSFCLogger (C-3)
+
+    Method: build_pipeline() -> None
+      Instantiate all stage objects. Wire ComfyUI client into loaders if
+      available. This is called once at startup.
+
+    Method: run(source_dir: Path) -> RunResult
+      Execute the full pipeline:
+
+        results = RunResult()
+        files = self.intake.scan(source_dir)
+        for file_entry in files:
+            try:
+                metadata = self.loaders[file_entry.media_type].load(file_entry.path)
+                metadata = self.normalizer.normalize(metadata)
+                if self.dedup.is_duplicate(metadata, file_entry.path):
+                    self.dedup.quarantine(file_entry.path)
+                    results.duplicates += 1
+                    continue
+                if self.junk_filter.is_junk(metadata, file_entry.path):
+                    self.junk_filter.quarantine(file_entry.path)
+                    results.junk += 1
+                    continue
+                dest = self.organizer.assign_path(metadata, file_entry.path)
+                self.organizer.move_file(file_entry.path, dest)
+                self.timeline.index_file(dest, metadata)
+                self.search.index_file(dest, metadata)
+                results.processed += 1
+            except BSFCError as e:
+                self.logger.log_error(e, file_entry.path)
+                results.errors += 1
+        self.logger.log_run(results)
+        return results
+
+    Method: run_single(file_path: Path) -> bool
+      Convenience: process exactly one file. Used by manual trigger.
+      Returns True on success.
+
+  Dataclass: RunResult
+    processed: int = 0
+    duplicates: int = 0
+    junk: int = 0
+    errors: int = 0
+    start_time: datetime
+    end_time: datetime | None = None
+
+    Property: summary -> str
+      Returns f"Processed {processed}, Duplicates {duplicates}, Junk {junk}, Errors {errors}"
+
+--------------------------------------------------------------------------------
+DATA FLOW DIAGRAM
+--------------------------------------------------------------------------------
+
+  source_dir
+       │
+       ▼
+  [IntakeBlaster.scan()]  →  list[FileEntry(path, media_type, size, mtime)]
+       │
+       ▼  (for each file)
+  [Loader.load()]         →  metadata: dict
+       │
+       ▼
+  [MetadataNormalizer]    →  metadata: dict (standardized)
+       │
+       ├──▶ [DuplicateResolver]  →  is_duplicate? → quarantine & skip
+       │
+       ├──▶ [JunkFilter]         →  is_junk? → quarantine & skip
+       │
+       ▼
+  [LibraryOrganizer]      →  dest: Path (semantic location)
+       │
+       ├──▶ Move file to dest
+       │
+       ├──▶ [TimelineEngine.index_file()]  →  symlink + timeline_index.json
+       │
+       ├──▶ [SearchEngine.index_file()]    →  tag_index.json
+       │
+       ▼
+  [BSFCLogger.log_run()]  →  run log entry
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- The orchestrator does not contain domain logic — it only calls stage methods
+  in sequence. All intelligence lives in the stages.
+- RunResult is a simple dataclass. No serialization in v1.0.
+- Files that raise BSFCError during processing are quarantined and logged,
+  not re-raised. Pipeline continues.
+- The orchestrator creates all stage objects in build_pipeline(). This makes
+  testing easy — mock or replace any stage.
+
+--------------------------------------------------------------------------------
+INTERFACE WITH UI (BLOCK I-*)
+--------------------------------------------------------------------------------
+- The UI NEVER calls orchestrator directly.
+- The UI writes to system_state.txt (e.g., state="active" or state="paused").
+- The main loop (H-2) reads system_state.txt and calls orchestrator.run()
+  when state is active and schedule permits.
+- RunResult is written to a status file that the UI can read.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- build_pipeline() instantiates all stages without error.
+- run() processes a directory with 1 image, 1 audio, 1 video, 1 document:
+  all end up in correct library locations (mock all stages).
+- run() correctly quarantines a duplicate (mock dedup to return True).
+- run() correctly quarantines junk (mock junk_filter to return True).
+- run() catches BSFCError and increments errors count.
+- run() logs results via logger.log_run().
+- run_single() processes one file.
+- RunResult.summary returns correct string.
+- Pipeline continues after one file errors out.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] Orchestrator chains all 9 stages in correct order.
+[ ] RunResult tracks processed/duplicates/junk/errors.
+[ ] Pipeline continues on per-file errors.
+[ ] run_single() works for one file.
+[ ] All tests pass.
+[ ] make lint passes.
+
+================================================================================

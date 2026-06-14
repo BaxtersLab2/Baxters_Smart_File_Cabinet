@@ -1,0 +1,99 @@
+TEMPORAL FUSION RULES
+
+INPUT
+Receives:
+
+frame‑level objects
+
+frame‑level scenes
+
+frame‑level actions (if available)
+
+frame embeddings
+
+confidence scores
+
+timestamps
+
+OBJECT FUSION
+
+Count frequency across frames
+
+Weight by model confidence
+
+Apply temporal smoothing (3‑frame window)
+
+Select top 1–2 objects
+
+SCENE FUSION
+
+Compute scene histogram
+
+Select dominant scene
+
+If two scenes are close (<10% difference), keep both
+
+ACTION FUSION
+If action model used:
+
+Weighted temporal average
+
+Drop actions with <0.25 confidence
+
+Keep max 1 action tag
+
+EMBEDDING FUSION
+
+Compute centroid of all frame embeddings
+
+Extract top 3 semantic keywords
+
+Use as fallback tags if object/scene/action insufficient
+
+TAG SELECTION
+Select 1–3 tags using priority:
+
+Action (if present)
+
+Dominant object
+
+Dominant scene
+
+Embedding keyword fallback
+
+Tag rules:
+
+lowercase
+
+hyphenated
+
+≤16 characters
+
+max 3 tags
+
+OUTPUT
+Return:
+
+tag_list
+
+confidence summary
+
+semantic description
+
+recommended filename stem
+
+fusion metadata
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] FUSION: <video> → tags(<tag1>, <tag2>, <tag3>)
+
+SAFETY
+
+Never modify SOC logic
+
+Never activate workflow
+
+Never overwrite existing metadata
+
+Fully reversible

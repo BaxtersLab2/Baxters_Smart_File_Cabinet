@@ -1,0 +1,15 @@
+IMAGE LOADER INTERFACE
+
+INPUT:
+- Absolute file path to image file.
+
+OUTPUT:
+- JSON metadata file written to:
+  /workspace/baxters smart file cabinet/2_loaders/output/image/
+
+EXPECTED JSON FORMAT:
+- Must follow image.json schema.
+
+NOTES:
+- Loader may use ComfyUI image tagging workflow.
+- Must not alter image files.

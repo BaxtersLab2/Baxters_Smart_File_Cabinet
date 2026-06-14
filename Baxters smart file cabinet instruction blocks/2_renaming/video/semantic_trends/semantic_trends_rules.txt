@@ -1,0 +1,89 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SEMANTIC TREND ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/semantic_trends/
+
+ROLE:
+Analyze global trends across the entire video library using patterns, embeddings, tags, and metadata. Provide insights into what types of content are increasing, decreasing, or clustering over time.
+
+OBJECTIVE:
+Produce deterministic trend summaries such as “more cooking videos this month,” “increasing outdoor scenes,” or “decline in high‑motion content,” using only local metadata.
+
+SEMANTIC TREND RULES
+
+INPUT
+Receives:
+
+patterns.json
+
+embeddings.csv
+
+tags.csv
+
+cluster assignments
+
+content ratings
+
+chapter structures
+
+timeline metadata
+
+TREND DIMENSIONS
+Analyze trends across:
+
+scenes
+
+actions
+
+objects
+
+audio types
+
+content ratings
+
+cluster growth
+
+embedding drift
+
+temporal complexity
+
+chapter counts
+
+TREND DETECTION
+A trend is detected when:
+
+frequency change ≥ 20% over time window
+
+cluster size increases or decreases significantly
+
+embedding centroid drifts > 0.15
+
+tag distribution shifts
+
+event complexity changes
+
+TREND FORMAT
+Each trend stored as:
+{
+"trend_id": "tr_004",
+"dimension": "scene",
+"change": "+32%",
+"description": "Increase in outdoor-street scenes",
+"time_window": "last_30_days"
+}
+
+OUTPUT
+Write to:
+/library/index/semantic_trends.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] SEMANTIC TREND: updated
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SEMANTIC TREND ENGINE

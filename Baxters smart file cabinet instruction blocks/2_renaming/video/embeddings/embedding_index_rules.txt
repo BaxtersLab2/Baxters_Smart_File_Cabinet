@@ -1,0 +1,101 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO EMBEDDING INDEX ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/embeddings/
+
+ROLE:
+Maintain a unified embedding index for all videos in the library. Support fast similarity search, clustering, duplicate detection, and semantic retrieval.
+
+OBJECTIVE:
+Store, update, and query video embeddings in a deterministic, low‑latency structure compatible with local hardware constraints.
+
+EMBEDDING INDEX RULES
+
+INPUT
+Receives:
+
+embedding centroid from Temporal Fusion Engine
+
+embedding_signature
+
+normalized metadata
+
+semantic tags
+
+filename
+
+library path
+
+INDEX FORMAT
+Store embeddings in:
+/library/index/embeddings.csv
+
+Fields:
+filename, embedding_signature, vector[], tags, duration, resolution, fps
+
+STORAGE RULES
+
+Use float16 or int8 quantization for compactness
+
+Store vectors as comma‑separated values
+
+Maintain deterministic ordering by filename
+
+UPDATE RULES
+On new video ingestion:
+
+append new embedding
+
+update tag registry
+
+update metadata index
+
+On duplicate detection:
+
+do not index duplicates
+
+store reference in duplicate_report.json
+
+SIMILARITY SEARCH
+Use cosine similarity:
+similarity = dot(A, B) / (||A|| * ||B||)
+
+Thresholds:
+
+semantic match ≥ 0.75
+
+cluster membership ≥ 0.85
+
+near‑duplicate ≥ 0.90
+
+CLUSTERING
+Optional clustering modes:
+
+k-means (k=auto based on library size)
+
+HDBSCAN for density-based grouping
+
+store cluster_id in embeddings.csv
+
+OUTPUT
+Return:
+
+nearest_neighbors[]
+
+similarity_scores[]
+
+cluster_id
+
+embedding_metadata
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] EMBEDDING INDEX UPDATED: <filename>
+
+SAFETY
+
+Never activate SOC
+
+Never modify video files
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO EMBEDDING INDEX ENGINE

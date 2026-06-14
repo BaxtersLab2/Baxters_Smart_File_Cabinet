@@ -1,0 +1,17 @@
+Package: baxters-smart-file-cabinet
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.11), python3-pil, python3-requests
+Recommends: python3-pyqt6, python3-mutagen, python3-odf, python3-send2trash, ffmpeg, poppler-utils
+Maintainer: Baxter <baxter@localhost>
+Description: Baxters Smart File Cabinet (BSFC)
+ Automated file intake, classification, deduplication, and library
+ organisation system with optional ComfyUI AI enhancement.
+ Supports images, audio, video, and documents on Linux and Windows.
+ .
+ The CLI pipeline needs python3, Pillow (python3-pil) and requests. The PyQt6
+ control panel, audio tagging (mutagen), ODS export (odfpy) and media probing
+ (ffmpeg, poppler-utils) are pulled in via Recommends and installed by default
+ with apt.

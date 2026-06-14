@@ -1,0 +1,15 @@
+DOCUMENT LOADER INTERFACE
+
+INPUT:
+- Absolute file path to document file.
+
+OUTPUT:
+- JSON metadata file written to:
+  /workspace/baxters smart file cabinet/2_loaders/output/document/
+
+EXPECTED JSON FORMAT:
+- Must follow document.json schema.
+
+NOTES:
+- Loader may extract text, summary, keywords.
+- Must not modify document files.

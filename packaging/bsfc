@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""BSFC launcher script — installed to /usr/bin/bsfc."""
+import sys
+
+# Package is installed under /usr/lib/bsfc/src (see packaging/build_deb.py and the
+# Makefile `deb` target). Put that on sys.path so `import bsfc` resolves.
+sys.path.insert(0, "/usr/lib/bsfc/src")
+
+from bsfc.main import main
+sys.exit(main())

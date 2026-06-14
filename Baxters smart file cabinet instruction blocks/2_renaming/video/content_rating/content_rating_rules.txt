@@ -1,0 +1,102 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO CONTENT RATING ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/content_rating/
+
+ROLE:
+Assign a non‑regulatory, metadata‑only content rating to the video based on detected scenes, objects, actions, and audio cues. Provide a simple classification for filtering, parental controls, and library organization.
+
+OBJECTIVE:
+Produce a deterministic, lightweight content rating without inferring intent or applying legal/industry standards.
+
+CONTENT RATING RULES
+
+INPUT
+Receives:
+
+objects
+
+scenes
+
+actions
+
+timeline events
+
+audio metadata (if available)
+
+normalized metadata
+
+RATING CATEGORIES
+Use a simple, non‑regulatory system:
+
+“general” — everyday scenes, neutral content
+
+“activity” — sports, cooking, driving, movement
+
+“intense” — fast motion, high activity, dramatic transitions
+
+“restricted” — flagged if unsafe objects detected (weapons, fire, etc.)
+
+“unknown” — insufficient metadata
+
+RATING CRITERIA
+GENERAL:
+
+indoor/outdoor neutral scenes
+
+no intense motion
+
+no flagged objects
+
+ACTIVITY:
+
+cooking, sports, driving, walking, working
+
+moderate motion
+
+INTENSE:
+
+rapid scene changes
+
+high motion peaks
+
+strong action cues
+
+RESTRICTED:
+
+presence of unsafe objects
+
+dangerous actions
+
+hazardous environments
+
+UNKNOWN:
+
+insufficient metadata
+
+corrupted metadata
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/content_rating.json
+
+Format:
+{
+"rating": "activity",
+"reason": "detected cooking actions and kitchen environment",
+"confidence": 0.92
+}
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] CONTENT RATING: <rating>
+
+SAFETY
+
+Never apply legal or regulatory ratings
+
+Never infer intent
+
+Never activate SOC
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO CONTENT RATING ENGINE

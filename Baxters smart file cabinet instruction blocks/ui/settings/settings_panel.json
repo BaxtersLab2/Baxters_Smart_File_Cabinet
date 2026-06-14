@@ -1,0 +1,13 @@
+{
+  "id": "sfc_settings_panel",
+  "type": "drawer",
+  "position": "right",
+  "width": 280,
+  "sections": [
+    "appearance",
+    "accessibility",
+    "behavior",
+    "persistence",
+    "about"
+  ]
+}

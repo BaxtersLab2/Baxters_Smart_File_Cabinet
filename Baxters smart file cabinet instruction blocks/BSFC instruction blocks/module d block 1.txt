@@ -1,0 +1,81 @@
+================================================================================
+BLOCK D-1 — INTAKE BLASTER (FILE CLASSIFIER & ROUTER)
+Module D: Intake & Loaders
+================================================================================
+
+BLOCK ID:       D-1
+MODULE:         D — Intake & Loaders
+CRATE:          bsfc
+DEPENDS ON:     C-3
+BUILD ORDER:    7 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the file intake blaster. It accepts a file path, classifies it by
+extension using FILE_TYPES from config, and returns the file type string
+("audio", "image", "video", "document", "code", "other"). Files classified
+as "other" are routed to the junk filter. Files classified as "code" are
+routed to the document loader (per spec).
+
+This block does NOT implement file system watching (event-driven intake).
+v1.0 uses batch mode — the orchestrator feeds file paths to intake.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/intake.py
+Role: File classification and routing.
+
+  Class: IntakeBlaster
+    Constructor: IntakeBlaster(config: BSFCConfig, logger: BSFCLogger)
+
+    Method: classify(file_path: Path) -> str
+      Returns one of: "audio", "image", "video", "document", "code", "other"
+      Logic:
+        1. Extract extension (lowercase, strip leading dot)
+        2. Look up in FILE_TYPES dict
+        3. If found, return the category
+        4. If not found, return "other"
+      Logs: log_action("intake", "classify", str(file_path), f"type={result}")
+      Raises IntakeError if file_path does not exist.
+
+    Method: classify_batch(file_paths: list[Path]) -> dict[str, list[Path]]
+      Classifies all files and returns a dict keyed by type.
+      Keys: "audio", "image", "video", "document", "code", "other"
+      Each value is a list of Path objects.
+
+    Method: route(file_type: str) -> str
+      Returns the loader name for the given file type:
+        "audio"    → "audio_loader"
+        "image"    → "image_loader"
+        "video"    → "video_loader"
+        "document" → "document_loader"
+        "code"     → "document_loader"
+        "other"    → "junk_filter"
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- classify() returns "audio" for .mp3, .wav, .flac
+- classify() returns "image" for .jpg, .png, .gif
+- classify() returns "video" for .mp4, .mkv, .webm
+- classify() returns "document" for .txt, .pdf, .docx
+- classify() returns "code" for .py, .js, .rs
+- classify() returns "other" for .xyz, .unknown
+- classify() raises IntakeError for nonexistent file
+- classify_batch() correctly groups mixed file lists
+- route() maps "code" to "document_loader"
+- route() maps "other" to "junk_filter"
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] IntakeBlaster classifies all extensions per file_classifier_rules.txt.
+[ ] classify_batch groups correctly.
+[ ] route() returns correct loader for all types.
+[ ] All tests pass.
+[ ] make lint passes.
+
+================================================================================

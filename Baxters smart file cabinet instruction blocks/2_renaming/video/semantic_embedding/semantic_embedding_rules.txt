@@ -1,0 +1,72 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SEMANTIC EMBEDDING ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/semantic_embedding/
+
+ROLE:
+Generate a unified semantic embedding for the video by combining visual, temporal, audio, and multimodal features. Provide a compact vector representation for clustering, search, and retrieval.
+
+OBJECTIVE:
+Produce a deterministic, low‑dimensional embedding that captures the core meaning of the video without requiring heavy multimodal transformers.
+
+SEMANTIC EMBEDDING RULES
+
+INPUT
+Receives:
+
+multimodal_fusion.json
+
+visual embeddings
+
+audio spectral embeddings
+
+temporal event vectors
+
+scene classifications
+
+tag list
+
+EMBEDDING CONSTRUCTION
+Construct embedding using weighted fusion:
+
+60% visual centroid
+
+20% audio spectral centroid
+
+15% temporal event vectors
+
+5% tag embedding average
+
+NORMALIZATION
+L2 normalize vector
+
+quantize to float16 for storage
+
+ensure deterministic ordering
+
+SIGNATURE GENERATION
+Compute:
+semantic_signature = SHA‑1(hash of embedding vector)
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/semantic_embedding.json
+
+Format:
+{
+"vector": [...],
+"semantic_signature": "<hash>",
+"dimensions": 256
+}
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] SEMANTIC EMBEDDING: <video>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SEMANTIC EMBEDDING ENGINE

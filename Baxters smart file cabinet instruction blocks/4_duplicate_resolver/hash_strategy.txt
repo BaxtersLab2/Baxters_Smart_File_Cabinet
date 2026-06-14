@@ -1,0 +1,26 @@
+DUPLICATE RESOLUTION LOGIC
+
+When duplicates are detected:
+
+1. SELECT PRIMARY FILE
+   - Choose the file with the richest metadata.
+   - If equal, choose the newest modified date.
+   - If equal, choose the largest file size.
+   - If equal, choose alphabetically first filename.
+
+2. MARK PRIMARY
+   - spreadsheet.duplicate_status = "primary"
+
+3. MARK DUPLICATES
+   - spreadsheet.duplicate_status = "duplicate"
+
+4. MOVE DUPLICATES TO QUARANTINE
+   - Location:
+     /workspace/baxters smart file cabinet/4_duplicate_resolver/quarantine/
+
+5. LOG ACTIONS
+   - Write to /8_logs/actions.log:
+     [timestamp] DUPLICATE: <file> → quarantined (primary: <file>)
+
+6. NEVER DELETE FILES
+   - All actions must be reversible.

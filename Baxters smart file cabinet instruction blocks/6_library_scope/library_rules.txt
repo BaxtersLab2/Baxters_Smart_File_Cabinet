@@ -1,0 +1,79 @@
+LIBRARY ORGANIZATION RULES
+
+Files must be placed into Library Scope using the following deterministic rules:
+
+1. AUDIO FILES
+   Destination:
+   /Library/Audio/<instrument>/<genre>/<bpm>/
+
+   - <instrument> = audio_instrument (fallback: "unknown_instrument")
+   - <genre> = audio_genre (fallback: "unknown_genre")
+   - <bpm> = audio_bpm (fallback: "unknown_bpm")
+
+   Example:
+   /Library/Audio/kick/trap/140/
+
+2. IMAGE FILES
+   Destination:
+   /Library/Images/<primary_subject>/<primary_tag>/
+
+   - <primary_subject> = first entry in image_subjects
+   - <primary_tag> = first entry in image_tags
+   - Fallbacks: "unknown_subject", "untagged"
+
+   Example:
+   /Library/Images/person/neon/
+
+3. VIDEO FILES
+   Destination:
+   /Library/Video/<primary_tag>/
+
+   - <primary_tag> = first entry in video_tags
+   - Fallback: "untagged"
+
+   Example:
+   /Library/Video/cinematic/
+
+4. DOCUMENT FILES
+   Destination:
+   /Library/Documents/<topic>/
+
+   - <topic> = first keyword in document_keywords
+   - Fallback: "general"
+
+   Example:
+   /Library/Documents/skinterface/
+
+5. CODE FILES
+   Destination:
+   /Library/Code/<language>/<module_type>/
+
+   - <language> = code_language
+   - <module_type> = code_module_type
+   - Fallbacks: "unknown_language", "misc"
+
+   Example:
+   /Library/Code/python/utility/
+
+6. UNASSIGNED FILES
+   Destination:
+   /Library/_unassigned/
+
+   - Used when metadata is incomplete or missing.
+
+PLACEMENT LOGIC
+
+1. Files must be soft-linked by default.
+2. Moving files is allowed only if explicitly configured.
+3. All actions must be logged to /8_logs/actions.log.
+4. Spreadsheet fields updated:
+   - library_path
+   - last_action = "library_organizer"
+   - last_action_timestamp
+
+NAMING CONVENTIONS
+
+- Preserve original filenames.
+- If naming conflict occurs:
+  - Append suffix: _v2, _v3, _v4...
+- Never overwrite existing files.

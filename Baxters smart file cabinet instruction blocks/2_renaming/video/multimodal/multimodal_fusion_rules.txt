@@ -1,0 +1,88 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO MULTIMODAL FUSION ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/multimodal/
+
+ROLE:
+Fuse visual, temporal, and audio metadata into a unified multimodal representation of the video. Provide enhanced semantic understanding for tagging, chaptering, rating, and indexing.
+
+OBJECTIVE:
+Combine all available modalities into a single, deterministic semantic signature without requiring heavy multimodal transformers.
+
+MULTIMODAL FUSION RULES
+
+INPUT
+Receives:
+
+fused visual metadata
+
+timeline events
+
+scene classifications
+
+audio_features.json
+
+highlights
+
+chapters
+
+normalized metadata
+
+FUSION STRATEGY
+Combine modalities using:
+
+weighted averaging
+
+confidence‑based selection
+
+temporal alignment
+
+event‑level merging
+
+MULTIMODAL TAG ENHANCEMENT
+Add or adjust tags when:
+
+audio indicates speech → add “speech”
+
+audio indicates music → add “music”
+
+loudness peaks align with action → strengthen action tag
+
+silence aligns with scene → add “quiet” or “ambient”
+
+MULTIMODAL EVENT MERGING
+Each event becomes:
+{
+"timestamp": "...",
+"visual": {...},
+"audio": {...},
+"combined_summary": "..."
+}
+
+MULTIMODAL SIGNATURE
+Compute a combined embedding signature using:
+
+visual centroid
+
+audio spectral centroid
+
+temporal event vectors
+
+Store as:
+multimodal_signature: "<hash>"
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/multimodal_fusion.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] MULTIMODAL FUSION: <video>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO MULTIMODAL FUSION ENGINE

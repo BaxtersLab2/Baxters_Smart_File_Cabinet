@@ -1,0 +1,10 @@
+{
+  "invalid_time_format": "Time must be in HH:MM format.",
+  "invalid_day": "Please select a valid day of the week.",
+  "invalid_interval": "Interval must be between 1 and 24 hours.",
+  "missing_state_file": "system_state.txt is missing or unreadable.",
+  "missing_schedule_file": "schedule_rules.txt is missing or unreadable.",
+  "missing_ui_file": "A required UI file is missing.",
+  "corrupted_json": "One of the UI configuration files is corrupted.",
+  "write_failure": "Unable to save changes. Check file permissions."
+}

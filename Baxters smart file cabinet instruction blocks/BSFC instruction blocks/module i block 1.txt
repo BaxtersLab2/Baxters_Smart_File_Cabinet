@@ -1,0 +1,176 @@
+================================================================================
+BLOCK I-1 — UI PANEL: CORE WINDOW
+Module I: User Interface
+================================================================================
+
+BLOCK ID:       I-1
+MODULE:         I — User Interface
+CRATE:          bsfc
+DEPENDS ON:     C-2, C-3
+BUILD ORDER:    23 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Create the main floating control panel window using PyQt6. This block handles:
+  - Window creation and lifecycle
+  - Draggable, resizable, collapsible behavior
+  - Always-on-top (optional)
+  - Smooth fade-in/out animations
+  - Visual style (semi-transparent, rounded corners, accent color)
+  - Hotkey registration (CTRL+SHIFT+F toggle, ESC collapse, CTRL+ENTER run now)
+  - Section container layout (vertical stack of 5 sections)
+
+This block creates the empty shell. Block I-2 fills it with section widgets.
+Block I-3 adds the settings drawer and accessibility modes.
+
+--------------------------------------------------------------------------------
+REFERENCES
+--------------------------------------------------------------------------------
+- ui_spec.txt: Panel behavior, hotkeys, visual style
+- layout/panel_structure.json: Root panel with 5 section children
+- layout/layout_rules.json: Dimensions (360px default, 280–480 range), spacing, radii
+- layout/animations.json: Fade-in 150ms ease-out, collapse 120ms
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/ui/__init__.py
+Role: Package marker.
+
+FILE: src/bsfc/ui/panel.py
+Role: Main floating panel window.
+
+  Class: BSFCPanel(QMainWindow)
+
+    Constructor: BSFCPanel(config: BSFCConfig)
+      - Set window flags: Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
+      - Set window title: "Smart File Cabinet"
+      - Set minimum size: 280 x 400
+      - Set default size: 360 x 600
+      - Set window opacity: 0.95 (semi-transparent)
+      - Apply stylesheet (see STYLESHEET below)
+      - Create central QWidget with QVBoxLayout (spacing=12, margins=16)
+      - Create title bar widget (custom, for drag + collapse button + close button)
+      - Create section_container: QVBoxLayout to hold the 5 sections
+      - Register global hotkeys
+
+    TITLE BAR (custom widget within panel):
+      - QHBoxLayout
+      - QLabel "BSFC" (accent color, bold)
+      - Spacer
+      - Collapse button (─ icon) → toggle collapse
+      - Close button (✕ icon) → hide panel (not quit app)
+      - Title bar enables dragging: mousePressEvent, mouseMoveEvent
+
+    Method: toggle_visibility() -> None
+      If visible: fade out and hide.
+      If hidden: show and fade in.
+      Connected to CTRL+SHIFT+F.
+
+    Method: collapse() -> None
+      Animate section_container height to 0. Only title bar remains visible.
+      Connected to ESC key.
+
+    Method: expand() -> None
+      Animate section_container height back to natural size.
+
+    Method: _apply_style() -> None
+      Set QSS stylesheet:
+        - Background: rgba(30, 30, 40, 0.95)
+        - Border-radius: 8px
+        - Font-family: "Inter", system-ui, sans-serif
+        - Accent color: #00E0FF
+        - Soft shadow via QGraphicsDropShadowEffect
+
+    Method: _setup_hotkeys() -> None
+      QShortcut(QKeySequence("Ctrl+Shift+F"), self, self.toggle_visibility)
+      QShortcut(QKeySequence("Escape"), self, self.collapse)
+      # CTRL+ENTER is registered in I-2 (bound to RUN NOW)
+
+    Method: add_section(section_widget: QWidget) -> None
+      Adds a section widget to the section_container layout.
+
+    DRAG BEHAVIOR:
+      - mousePressEvent: record offset if on title bar
+      - mouseMoveEvent: self.move(event.globalPosition().toPoint() - offset)
+
+    RESIZE BEHAVIOR:
+      - QSizeGrip at bottom-right corner for resize handle.
+
+    ANIMATION HELPERS:
+      - _fade_in(): QPropertyAnimation on windowOpacity, 0→0.95, 150ms, ease-out
+      - _fade_out(): QPropertyAnimation on windowOpacity, 0.95→0, 150ms, ease-in
+      - _collapse_anim(): QPropertyAnimation on section_container maximumHeight, 120ms
+      - _expand_anim(): QPropertyAnimation on section_container maximumHeight, 120ms
+
+--------------------------------------------------------------------------------
+STYLESHEET CONSTANTS
+--------------------------------------------------------------------------------
+
+  ACCENT = "#00E0FF"
+  BG_PANEL = "rgba(30, 30, 40, 242)"     # 0.95 opacity
+  BG_SECTION = "rgba(255, 255, 255, 8)"  # 0.03 opacity
+  RADIUS_PANEL = "8px"
+  RADIUS_SECTION = "4px"
+  RADIUS_BUTTON = "4px"
+  FONT_FAMILY = '"Inter", system-ui, sans-serif'
+  SHADOW_COLOR = "rgba(0, 0, 0, 80)"
+  SHADOW_BLUR = 16
+  SHADOW_OFFSET = (0, 4)
+
+  BUTTON_STYLE:
+    background: rgba(255, 255, 255, 0.08)
+    border: 1px solid rgba(255, 255, 255, 0.12)
+    border-radius: 4px
+    color: white
+    height: 32px
+    padding: 0 12px
+    hover: background rgba(0, 224, 255, 0.15)
+
+  DROPDOWN_STYLE:
+    Same as button + dropdown arrow icon
+
+  INDICATOR_LIGHT:
+    width: 12px, height: 12px, border-radius: 6px
+    Green: #00FF88, Yellow: #FFD600, Red: #FF4444
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Frameless window with custom title bar for clean look.
+- QMainWindow (not QDialog) so it can persist in background.
+- Close button hides panel — does not quit the application. The daemon (H-2)
+  is the actual process. The UI is optional overlay.
+- All animations use QPropertyAnimation for smooth 60fps rendering.
+- Hotkeys use QShortcut — only active when panel is focused. The global
+  CTRL+SHIFT+F uses system tray or a lightweight global hook.
+  For v1.0: hotkeys work only when panel has focus. Global hotkey is v2.0.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- BSFCPanel instantiates without error (QApplication required — use QTest).
+- Window flags include FramelessWindowHint.
+- Default size is 360x600.
+- add_section() adds widget to layout.
+- collapse() sets section_container max height to 0.
+- expand() restores section_container max height.
+- toggle_visibility() alternates show/hide.
+- Stylesheet is applied (check window background).
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] Panel window displays with correct visual style.
+[ ] Draggable via custom title bar.
+[ ] Collapsible via ESC or button.
+[ ] Toggle via CTRL+SHIFT+F.
+[ ] Sections can be added via add_section().
+[ ] Fade-in/out animations work.
+[ ] Close hides panel, does not exit app.
+[ ] All tests pass.
+[ ] make lint passes.
+
+================================================================================

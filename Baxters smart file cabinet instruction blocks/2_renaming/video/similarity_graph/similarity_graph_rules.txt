@@ -1,0 +1,102 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SIMILARITY GRAPH ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/similarity_graph/
+
+ROLE:
+Construct a global similarity graph connecting all videos based on embeddings, clusters, patterns, and semantic relationships. Provide a structural map for browsing, recommendations, and trend analysis.
+
+OBJECTIVE:
+Create a deterministic, local‑friendly graph that captures how videos relate to each other semantically.
+
+SIMILARITY GRAPH RULES
+
+INPUT
+Receives:
+
+embeddings.csv
+
+semantic signatures
+
+cluster assignments
+
+knowledge graphs
+
+relationship inference results
+
+patterns.json
+
+tags.csv
+
+GRAPH NODES
+Each video becomes a node:
+{
+"id": "<filename>",
+"embedding_signature": "<hash>",
+"cluster_id": "<cluster>"
+}
+
+GRAPH EDGES
+Create edges when:
+
+embedding similarity ≥ 0.75
+
+cluster match
+
+shared patterns
+
+tag overlap ≥ 2
+
+relationship inference indicates connection
+
+Edge format:
+{
+"source": "videoA.mp4",
+"target": "videoB.mp4",
+"weight": 0.84,
+"reasons": ["embedding", "cluster"]
+}
+
+GRAPH STORAGE
+Store in:
+/library/index/similarity_graph.json
+
+Format:
+{
+"nodes": [...],
+"edges": [...],
+"node_count": N,
+"edge_count": M
+}
+
+GRAPH PROPERTIES
+Compute:
+
+connected components
+
+centrality scores
+
+cluster cohesion
+
+semantic neighborhoods
+
+OUTPUT
+Return:
+
+graph structure
+
+similarity neighborhoods
+
+cluster connectivity
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] SIMILARITY GRAPH: updated
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SIMILARITY GRAPH ENGINE

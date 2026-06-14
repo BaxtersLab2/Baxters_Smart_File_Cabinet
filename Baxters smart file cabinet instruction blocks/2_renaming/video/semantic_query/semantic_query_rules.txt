@@ -1,0 +1,106 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SEMANTIC QUERY ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/semantic_query/
+
+ROLE:
+Interpret natural‑language or structured semantic queries and map them to the knowledge graph, embedding index, and metadata structures. Provide precise, deterministic semantic search results.
+
+OBJECTIVE:
+Enable advanced semantic retrieval such as “videos where someone enters a room,” “quiet indoor scenes,” or “cooking with multiple steps,” using only local metadata and embeddings.
+
+SEMANTIC QUERY RULES
+
+INPUT
+Accepts queries in forms:
+
+natural language (“show videos of walking indoors”)
+
+structured (“scene=kitchen AND action=cooking”)
+
+hybrid (“quiet outdoor scenes with motion peaks”)
+
+embedding‑based (vector input)
+
+QUERY PARSING
+Extract:
+
+objects
+
+scenes
+
+actions
+
+temporal patterns
+
+audio cues
+
+tag constraints
+
+embedding similarity targets
+
+QUERY EXECUTION
+Search across:
+
+knowledge_graph.json
+
+semantic_embedding.json
+
+embeddings.csv
+
+scenes.json
+
+timeline.json
+
+tags.csv
+
+normalized metadata
+
+MATCHING RULES
+A video matches if:
+
+graph edges satisfy query relations
+
+embedding similarity ≥ 0.75
+
+scene/action constraints satisfied
+
+audio constraints satisfied
+
+temporal patterns align
+
+RESULT RANKING
+Rank by:
+
+semantic similarity
+
+graph relation strength
+
+tag overlap
+
+metadata match
+
+OUTPUT
+Return:
+
+ranked_results[]
+
+match_scores[]
+
+matched_nodes[]
+
+matched_edges[]
+
+semantic_explanation
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] SEMANTIC QUERY: "<query>" → <N results>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SEMANTIC QUERY ENGINE

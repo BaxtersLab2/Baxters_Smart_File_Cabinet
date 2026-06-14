@@ -1,0 +1,27 @@
+{
+  "panel_root": "sfc_panel",
+  "sections": {
+    "system_state": "sfc_section_system_state",
+    "manual_control": "sfc_section_manual_control",
+    "scheduling": "sfc_section_scheduling",
+    "status_summary": "sfc_section_status_summary",
+    "quick_access": "sfc_section_quick_access"
+  },
+  "elements": {
+    "state_dropdown": "sfc_state_dropdown",
+    "apply_state_button": "sfc_apply_state_button",
+    "run_now_button": "sfc_run_now_button",
+    "enable_schedule_toggle": "sfc_enable_schedule_toggle",
+    "schedule_mode_dropdown": "sfc_schedule_mode_dropdown",
+    "time_picker": "sfc_time_picker",
+    "day_picker": "sfc_day_picker",
+    "interval_picker": "sfc_interval_picker",
+    "apply_schedule_button": "sfc_apply_schedule_button",
+    "indicator_light": "sfc_indicator_light"
+  },
+  "visual_channels": {
+    "theme": "sfc_theme_channel",
+    "animation": "sfc_animation_channel",
+    "translation": "sfc_translation_channel"
+  }
+}

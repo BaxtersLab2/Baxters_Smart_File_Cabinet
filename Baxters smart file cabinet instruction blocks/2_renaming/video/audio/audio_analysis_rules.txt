@@ -1,0 +1,84 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO AUDIO ANALYSIS ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/audio/
+
+ROLE:
+Extract lightweight audio features from the video to support tagging, event detection, content rating, and multimodal fusion. Provide deterministic audio metadata without requiring heavy speech or music models.
+
+OBJECTIVE:
+Produce a compact set of audio descriptors (volume, energy, spectral profile, onset peaks, silence segments) that enhance semantic understanding while remaining local and low‑compute.
+
+AUDIO ANALYSIS RULES
+
+INPUT
+Receives:
+
+video file
+
+timeline events
+
+normalized metadata
+
+AUDIO FEATURE EXTRACTION
+Extract lightweight features:
+
+RMS loudness (per second)
+
+spectral centroid
+
+spectral rolloff
+
+zero‑crossing rate
+
+silence detection
+
+onset peaks (transients)
+
+energy bursts
+
+OPTIONAL SPEECH/MUSIC FLAGS
+Use simple heuristics:
+
+speech‑likely if ZCR low + centroid low + steady amplitude
+
+music‑likely if periodic peaks + harmonic structure
+
+noise‑likely if high ZCR + irregular peaks
+
+AUDIO EVENT DETECTION
+Create events when:
+
+loudness changes > 6 dB
+
+onset peaks cluster
+
+silence begins or ends
+
+spectral profile shifts significantly
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/audio_features.json
+
+Format:
+{
+"loudness_curve": [...],
+"silence_segments": [...],
+"onset_peaks": [...],
+"spectral_profile": {...},
+"speech_flag": true|false,
+"music_flag": true|false
+}
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] AUDIO ANALYSIS: <video>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO AUDIO ANALYSIS ENGINE

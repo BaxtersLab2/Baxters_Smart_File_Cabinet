@@ -1,0 +1,6 @@
+SYSTEM STATE
+
+state = OFF
+last_changed = 2026-01-26 12:00:00
+schedule_enabled = false
+next_scheduled_run = none

@@ -1,0 +1,125 @@
+================================================================================
+BLOCK E-2 — DUPLICATE RESOLVER
+Module E: Processing Pipeline
+================================================================================
+
+BLOCK ID:       E-2
+MODULE:         E — Processing Pipeline
+CRATE:          bsfc
+DEPENDS ON:     E-1
+BUILD ORDER:    14 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the 4-rule duplicate detection engine per resolver_rules.txt and
+hash_strategy.txt. Given a list of normalized metadata records, identifies
+duplicate groups and quarantines all but the primary file. Files are NEVER
+deleted — only moved to quarantine.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/duplicate_resolver.py
+Role: Detect and quarantine duplicate files.
+
+  Class: DuplicateResolver
+    Constructor: DuplicateResolver(config: BSFCConfig, logger: BSFCLogger)
+
+    Method: compute_hash(file_path: Path) -> str
+      Computes SHA-256 hash of the file contents.
+      Returns hex digest string.
+      Reads in 64KB chunks to handle large files without loading into memory.
+
+    Method: name_similarity(name_a: str, name_b: str) -> float
+      Computes Levenshtein similarity ratio between two filenames.
+      Uses difflib.SequenceMatcher (stdlib — no external dependency).
+      Returns float 0.0 to 1.0.
+
+    Method: detect_duplicates(metadata_records: list[dict]) -> list[dict]
+      Input: list of normalized metadata dicts (each has file_path, file_name,
+             hash if computed, and loader-specific fields).
+      Process — applies the 4 rules IN ORDER:
+
+        Rule 1 — HASH MATCH (primary):
+          Group files by SHA-256 hash. Any group with 2+ files = duplicates.
+
+        Rule 2 — SIZE + NAME SIMILARITY:
+          For files not caught by Rule 1:
+          If two files have identical byte size AND filename similarity >= 0.85
+          (DUPLICATE_NAME_SIMILARITY_THRESHOLD), mark as duplicates.
+
+        Rule 3 — METADATA SIMILARITY:
+          For files not caught by Rules 1-2, compare by type:
+            Audio: same instrument + BPM + key + duration → duplicate
+            Image: same resolution + same subjects + same embedding_reference → duplicate
+            Document: same title + same summary + same keywords → duplicate
+            Video: same duration + same resolution + same keyframes hash → duplicate
+
+        Rule 4 — EXTENSION-INDEPENDENT MATCH:
+          Same hash computed after normalizing format (e.g., .wav and .mp3 of
+          same audio). For v1.0: only applies if the hash was computed on
+          decoded PCM/pixel data. Placeholder — log as "potential_duplicate".
+
+      Returns: list of duplicate group dicts:
+        {
+          "primary": <file_path>,
+          "duplicates": [<file_path>, ...],
+          "rule": <1|2|3|4>,
+          "confidence": <float>
+        }
+
+    Method: select_primary(file_group: list[dict]) -> dict
+      From a group of duplicate files, select the primary per hash_strategy.txt:
+        1. Richest metadata (most non-null fields)
+        2. If equal: newest modified date
+        3. If equal: largest file size
+        4. If equal: alphabetically first filename
+
+    Method: quarantine(duplicates: list[Path]) -> list[Path]
+      Moves each duplicate file to config.duplicate_quarantine.
+      Preserves original filename. If name conflict, appends _v2, _v3, etc.
+      Logs each action: log_action("duplicate_resolver", "quarantine", file, details)
+      Returns list of new quarantine paths.
+      Raises QuarantineError if a move fails.
+
+    Method: resolve(metadata_records: list[dict]) -> dict
+      Full pipeline:
+        1. Compute hashes for all files
+        2. Call detect_duplicates()
+        3. For each group, select_primary() and quarantine() the rest
+        4. Return summary dict:
+           { "groups_found": int, "files_quarantined": int, "details": [...] }
+
+--------------------------------------------------------------------------------
+SAFETY & SECURITY NOTES
+--------------------------------------------------------------------------------
+- NEVER delete files. Only move to quarantine.
+- All moves are logged to actions.log.
+- Quarantine must be fully reversible (files can be moved back).
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- compute_hash() returns correct SHA-256 for a known test file.
+- name_similarity("video_001.mp4", "video_001_copy.mp4") >= 0.85.
+- name_similarity("cat.jpg", "database_schema.pdf") < 0.85.
+- detect_duplicates() groups files with identical hashes.
+- detect_duplicates() groups files with same size + similar name.
+- select_primary() picks file with most metadata fields.
+- quarantine() moves files and preserves names.
+- quarantine() handles name conflicts with _v2 suffix.
+- resolve() returns correct summary.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] All 4 duplicate detection rules are implemented.
+[ ] Primary selection follows hash_strategy.txt priority.
+[ ] Quarantine moves files correctly and logs all actions.
+[ ] No files are ever deleted.
+[ ] All tests in test_duplicates.py pass.
+[ ] make lint passes.
+
+================================================================================

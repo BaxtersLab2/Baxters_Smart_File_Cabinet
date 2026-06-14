@@ -1,0 +1,86 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO CLUSTERING ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/clustering/
+
+ROLE:
+Group videos into semantic clusters using embedding similarity, metadata patterns, and tag overlap. Provide structure for browsing, recommendations, and large‑scale organization.
+
+OBJECTIVE:
+Create deterministic, reversible clusters that reflect semantic similarity without modifying SOC logic or altering library files.
+
+CLUSTERING RULES
+
+INPUT
+Receives:
+
+embedding vectors
+
+embedding_signature
+
+tags
+
+description
+
+normalized metadata
+
+CLUSTERING METHODS
+Use lightweight clustering:
+
+k-means (k auto‑selected based on library size)
+
+HDBSCAN for density‑based grouping
+
+fallback: hierarchical clustering (Ward)
+
+CLUSTER ASSIGNMENT
+A video belongs to a cluster if:
+
+cosine similarity ≥ 0.80 to cluster centroid
+
+tag overlap ≥ 1
+
+description similarity ≥ 0.75
+
+CLUSTER CREATION
+Create a new cluster if:
+
+no existing cluster meets thresholds
+
+embedding distance to all centroids > 0.25
+
+CLUSTER METADATA
+Store in:
+/library/index/clusters.json
+
+Format:
+{
+"cluster_id": "...",
+"centroid": [...],
+"members": ["file1", "file2"],
+"tags": ["..."],
+"description": "..."
+}
+
+OUTPUT
+Return:
+
+cluster_id
+
+cluster_members
+
+cluster_tags
+
+cluster_description
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] CLUSTERING: <video> → <cluster_id>
+
+SAFETY
+
+Never modify SOC logic
+
+Never delete or move files
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO CLUSTERING ENGINE

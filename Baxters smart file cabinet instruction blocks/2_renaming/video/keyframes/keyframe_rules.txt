@@ -1,0 +1,65 @@
+KEYFRAME EXTRACTION RULES
+
+INPUT
+
+Accepts any video file from the ingestion pipeline.
+
+Reads metadata: duration, fps, resolution, codec.
+
+SCENE DETECTION
+Use lightweight scene detection:
+
+ffmpeg select=scene with threshold 0.3
+
+PySceneDetect adaptive thresholding
+
+Extract 1 frame at each scene boundary
+
+Cap scene frames at 12
+
+MOTION PEAK DETECTION
+If motion vectors are available:
+
+Extract frames at motion peaks
+
+Cap at 6 frames
+
+UNIFORM SAMPLING (FALLBACK)
+If scene detection fails or yields < 6 frames:
+
+Sample evenly across duration
+
+1 frame per second
+
+Cap at 10 frames
+
+FRAME LIMITS
+
+Minimum frames: 8
+
+Maximum frames: 20
+
+Resolution: 512px max dimension
+
+Format: JPEG, quality 85
+
+OUTPUT
+Store frames in:
+/2_renaming/tmp/<videoID>/frames/
+
+Naming:
+frame_0001.jpg … frame_0020.jpg
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] KEYFRAMES: <video> → <N frames> (method: scene|motion|uniform)
+
+SAFETY
+
+Never extract more than 20 frames
+
+Never upscale frames
+
+Never modify original video
+
+Never activate SOC subsystems

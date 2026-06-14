@@ -1,0 +1,63 @@
+WORKFLOW MAP
+
+Smart File Cabinet Blaster (SFC-Blaster)
+
+WORKFLOW STAGES (IN ORDER)
+
+1. Intake Blaster
+   - Detect file events.
+   - Classify file type.
+   - Route to appropriate loader.
+
+2. Loader Blasters
+   - Audio Loader
+   - Image Loader
+   - Video Loader
+   - Document Loader
+   - Code Loader
+   - Output metadata JSON to loader output folders.
+
+3. Metadata Blaster
+   - Validate JSON metadata.
+   - Normalize fields.
+   - Write row into spreadsheet index.
+   - Update timeline fields.
+
+4. Duplicate Resolver Blaster
+   - Apply duplicate detection rules.
+   - Mark primary/duplicate.
+   - Move duplicates to Duplicate Quarantine.
+   - Log actions.
+
+5. Junk Filter Blaster
+   - Apply junk identification rules.
+   - Mark junk candidates.
+   - Move junk to Junk Quarantine.
+   - Log actions.
+
+6. Library Scope Organizer Blaster
+   - Determine semantic destination.
+   - Create soft-link or prepare move.
+   - Update library_path in spreadsheet.
+   - Log actions.
+
+7. Timeline Blaster
+   - Generate timeline_bucket.
+   - Update timeline schema.
+   - Log actions.
+
+8. Logging Blaster
+   - Append entries to actions.log, errors.log, audit.log.
+   - Maintain full auditability.
+
+WORKFLOW CONNECTION MAP
+
+- Stage-to-stage transitions: Intake → Loader → Metadata → Duplicate Resolver → Junk Filter → Library Organizer → Timeline → Logging
+- Input/output relationships: Files from Intake to Loaders; Metadata from Loaders to Metadata Blaster; Spreadsheet updates throughout
+- Metadata flow: JSON files from /2_loaders/output/ to Metadata Blaster for normalization and spreadsheet writing
+- Quarantine flow: Duplicates to /4_duplicate_resolver/quarantine/; Junk to /5_junk_filter/quarantine/
+- Library Scope flow: Organized links/moves to /6_library_scope/ subfolders
+- Logging flow: All stages write to /8_logs/ files; errors route to errors.log
+- Spreadsheet integration points: Metadata writes rows; all stages update last_action fields
+- Loader interface connections: Intake routes by type to specific loaders; loaders output to known JSON folders
+- Error-handling paths: Failed loaders/errors logged to errors.log; corrupted files to junk quarantine

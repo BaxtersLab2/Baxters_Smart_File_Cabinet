@@ -1,0 +1,52 @@
+LOGGING RULES
+
+1. ACTION LOGGING
+   Every subsystem must write an entry to actions.log when:
+   - A file is classified
+   - A loader is invoked
+   - Metadata is ingested
+   - A duplicate is detected
+   - A duplicate is quarantined
+   - A junk file is identified
+   - A junk file is quarantined
+   - A file is assigned to Library Scope
+   - A timeline bucket is created or updated
+
+   Format:
+   [timestamp] [subsystem] [action] [file] [details]
+
+2. ERROR LOGGING
+   errors.log must record:
+   - Loader failures
+   - Metadata validation errors
+   - Missing files
+   - Corrupted metadata
+   - Invalid schema matches
+   - Unexpected conditions
+
+   Format:
+   [timestamp] [subsystem] ERROR: [description]
+
+3. AUDIT LOGGING
+   audit.log must record:
+   - Subsystem initialization
+   - Subsystem shutdown
+   - Schema changes
+   - Version updates
+   - Structural modifications
+   - Manual overrides
+
+   Format:
+   [timestamp] [event] [details]
+
+4. TIMESTAMP FORMAT
+   YYYY-MM-DD HH:MM:SS (24-hour)
+
+5. LOG ROTATION
+   - When a log exceeds 10 MB, create:
+     <logname>_archive_<timestamp>.log
+   - Never delete logs automatically.
+
+6. REVERSIBILITY
+   - All actions must be reconstructable from logs.
+   - Logs must never be rewritten or truncated.

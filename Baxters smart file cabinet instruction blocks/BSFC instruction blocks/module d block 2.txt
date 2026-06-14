@@ -1,0 +1,85 @@
+================================================================================
+BLOCK D-2 — BASE LOADER INTERFACE
+Module D: Intake & Loaders
+================================================================================
+
+BLOCK ID:       D-2
+MODULE:         D — Intake & Loaders
+CRATE:          bsfc
+DEPENDS ON:     D-1
+BUILD ORDER:    8 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Define the abstract base class that all four loaders implement. This enforces
+a consistent interface: every loader takes a file path and returns a dict
+conforming to its JSON schema. The base class also handles common concerns:
+output directory creation, JSON writing, timestamp generation, and ComfyUI
+enhancement hooks.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/loaders/base_loader.py
+Role: Abstract base class for all loaders.
+
+  Class: BaseLoader(ABC)
+    Constructor: BaseLoader(config: BSFCConfig, logger: BSFCLogger,
+                            comfyui_client: Optional[ComfyUIClient] = None)
+      - config: runtime config
+      - logger: logging engine
+      - comfyui_client: optional — if None, enhanced tagging is skipped
+
+    Abstract method: extract_metadata(file_path: Path) -> dict
+      Subclasses implement this. Returns a dict with at minimum:
+        file_name, file_path, loader_version, timestamp
+
+    Method: process(file_path: Path) -> dict
+      Template method:
+        1. Call extract_metadata(file_path) — gets baseline metadata
+        2. If comfyui_client is not None and comfyui_client.is_available:
+           call enhance_with_comfyui(file_path, metadata) — merges AI tags
+        3. Validate metadata against the loader's JSON schema
+        4. Write metadata JSON to the loader's output directory
+        5. Log action: log_action(loader_type, "process", file_path, "OK")
+        6. Return the metadata dict
+
+    Method: enhance_with_comfyui(file_path: Path, metadata: dict) -> dict
+      Default implementation: return metadata unchanged.
+      Subclasses override this to send file to ComfyUI and merge tags.
+      Must be wrapped in try/except — if ComfyUI fails, log error and
+      return original metadata (graceful degradation).
+
+    Method: write_output(metadata: dict, output_dir: Path) -> Path
+      Writes metadata as JSON file to output_dir.
+      Filename: <original_stem>_metadata.json
+      Returns the path to the written file.
+
+    Method: validate_metadata(metadata: dict, schema: dict) -> bool
+      Validates that all required keys from the schema exist in metadata.
+      Fills missing keys with null. Returns True if valid.
+
+    Property: loader_type -> str  (abstract — "audio", "image", etc.)
+    Property: output_dir -> Path  (abstract — resolved from config)
+    Property: schema -> dict      (abstract — the expected output schema)
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+  BaseLoader.process(file_path) -> dict
+    This is the public interface called by the orchestrator.
+    All four loaders share this signature.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] BaseLoader is abstract and cannot be instantiated directly.
+[ ] process() follows the template method pattern.
+[ ] write_output() writes valid JSON to the correct directory.
+[ ] validate_metadata() fills missing keys with null.
+[ ] enhance_with_comfyui() defaults to no-op, catches exceptions.
+[ ] make lint passes.
+
+================================================================================

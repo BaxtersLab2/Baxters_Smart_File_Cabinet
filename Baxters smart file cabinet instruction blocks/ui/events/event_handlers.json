@@ -1,0 +1,49 @@
+{
+  "handle_state_change": {
+    "writes": ["system_state.txt"],
+    "log": "UI EVENT: state_change"
+  },
+
+  "handle_apply_state": {
+    "writes": ["system_state.txt"],
+    "updates_timestamp": true,
+    "log": "UI EVENT: apply_state"
+  },
+
+  "handle_run_now": {
+    "writes": ["system_state.txt"],
+    "sets_flag": "manual_run_requested = true",
+    "log": "UI EVENT: run_now_requested"
+  },
+
+  "handle_schedule_toggle": {
+    "writes": ["schedule_rules.txt", "system_state.txt"],
+    "log": "UI EVENT: schedule_toggle"
+  },
+
+  "handle_schedule_mode": {
+    "writes": ["schedule_rules.txt"],
+    "log": "UI EVENT: schedule_mode_change"
+  },
+
+  "handle_time_change": {
+    "writes": ["schedule_rules.txt"],
+    "log": "UI EVENT: schedule_time_change"
+  },
+
+  "handle_day_change": {
+    "writes": ["schedule_rules.txt"],
+    "log": "UI EVENT: schedule_day_change"
+  },
+
+  "handle_interval_change": {
+    "writes": ["schedule_rules.txt"],
+    "log": "UI EVENT: schedule_interval_change"
+  },
+
+  "handle_apply_schedule": {
+    "writes": ["schedule_rules.txt", "system_state.txt"],
+    "updates_next_run": true,
+    "log": "UI EVENT: schedule_applied"
+  }
+}

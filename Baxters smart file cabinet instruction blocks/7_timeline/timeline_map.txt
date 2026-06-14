@@ -1,0 +1,41 @@
+TIMELINE PURPOSE
+
+The timeline provides a chronological view of all files processed by the Smart File Cabinet. It groups files by:
+
+1. Year
+2. Month
+3. Day
+4. Hour (optional for dense days)
+
+This enables date-based search, historical browsing, and activity visualization.
+
+TIMELINE BUCKET RULES
+
+Each file receives a timeline bucket in the format:
+
+YYYY/MM/DD/HH
+
+Where:
+- YYYY = 4-digit year
+- MM = 2-digit month
+- DD = 2-digit day
+- HH = 2-digit hour (24-hour format)
+
+Bucket is derived using the following priority:
+
+1. imported_date (Smart File Cabinet indexing date)
+2. created_date (file system creation timestamp)
+3. modified_date (file system modified timestamp)
+
+If all timestamps are missing:
+- timeline_bucket = "unknown"
+
+TIMELINE ORGANIZATION RULES
+
+1. Files must be grouped by timeline_bucket.
+2. Timeline must be fully reconstructable from spreadsheet data.
+3. No file movement occurs during timeline generation.
+4. Timeline must be deterministic and reversible.
+5. Timeline updates must write:
+   - last_action = "timeline_update"
+   - last_action_timestamp

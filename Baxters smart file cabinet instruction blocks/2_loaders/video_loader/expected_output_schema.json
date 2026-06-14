@@ -1,0 +1,14 @@
+{
+  "file_name": "string",
+  "file_path": "string",
+  "duration_seconds": "number",
+  "resolution": {
+    "width": "number",
+    "height": "number"
+  },
+  "keyframes_path": "string",
+  "tags": ["string"],
+  "embedding_reference": "string",
+  "loader_version": "string",
+  "timestamp": "string"
+}

@@ -1,0 +1,14 @@
+{
+  "unsaved_changes": {
+    "type": "warning",
+    "text": "You have unsaved changes in the schedule panel."
+  },
+  "invalid_input": {
+    "type": "error",
+    "text": "Some fields contain invalid values."
+  },
+  "settings_updated": {
+    "type": "success",
+    "text": "Settings updated successfully."
+  }
+}

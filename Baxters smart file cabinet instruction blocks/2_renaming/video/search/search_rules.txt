@@ -1,0 +1,79 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SEARCH & RETRIEVAL ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/search/
+
+ROLE:
+Provide fast, deterministic search and retrieval across the video library using tags, scenes, actions, and embedding similarity. Support exact, fuzzy, and semantic search modes.
+
+OBJECTIVE:
+Enable operators and downstream agents to locate videos instantly using structured or natural‑language queries. Maintain full isolation from SOC logic.
+
+SEARCH RULES
+
+INPUT
+Accepts search queries in forms:
+
+tag-based (“cooking”, “sunset beach”)
+
+scene-based (“kitchen”, “outdoor”)
+
+action-based (“walking”, “cooking”)
+
+keyword-based
+
+embedding-based (vector similarity)
+
+SEARCH MODES
+a. TAG MATCH (Primary)
+Exact tag match
+Partial tag match
+
+b. SCENE/ACTION MATCH (Secondary)
+Scene match
+Action match
+
+c. EMBEDDING SIMILARITY (Fallback)
+Cosine similarity ≥ 0.75
+
+INDEX SOURCES
+Search across:
+
+/library/index/videos.csv
+
+/library/index/tags.csv
+
+/library/index/embeddings.csv
+
+normalized metadata
+
+RESULT RANKING
+Rank by:
+
+tag match count
+
+scene/action match
+
+embedding similarity
+
+OUTPUT
+Return:
+{
+  "results": [
+    { "file": "...", "score": <float>, "matched_tags": [...], "matched_scene": "...", "matched_action": "..." }
+  ],
+  "query_terms": [...],
+  "search_mode": "tags|scene|action|embedding"
+}
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] SEARCH: query("<query>") → <N results>
+
+SAFETY
+
+Never activate SOC
+
+Never modify library files
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SEARCH & RETRIEVAL ENGINE

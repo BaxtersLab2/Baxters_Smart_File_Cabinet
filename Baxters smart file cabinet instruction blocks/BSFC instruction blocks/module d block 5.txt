@@ -1,0 +1,94 @@
+================================================================================
+BLOCK D-5 — VIDEO LOADER
+Module D: Intake & Loaders
+================================================================================
+
+BLOCK ID:       D-5
+MODULE:         D — Intake & Loaders
+CRATE:          bsfc
+DEPENDS ON:     D-2
+BUILD ORDER:    11 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the video loader. Baseline extraction uses ffprobe for metadata and
+ffmpeg for keyframe extraction. This is the most complex loader — it extracts
+duration, resolution, codec, fps, and generates keyframe images.
+
+Output must conform to video.json schema:
+  file_name, file_path, duration_seconds, resolution (width/height),
+  keyframes_path, tags, embedding_reference, loader_version, timestamp
+
+--------------------------------------------------------------------------------
+EXTERNAL DEPENDENCIES & INTEGRATION POINTS
+--------------------------------------------------------------------------------
+- ffprobe: metadata extraction (same as audio loader)
+- ffmpeg: keyframe extraction via scene detection
+  Command for keyframes:
+    ffmpeg -i <file> -vf "select=gt(scene\,0.3),scale=320:-1" -vsync vfr
+           -frame_pts 1 <output_dir>/frame_%04d.jpg
+  Limit: max 20 frames. If more than 20, take evenly spaced subset.
+  If ffmpeg not found: log error, skip keyframe extraction, set
+  keyframes_path to "".
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/loaders/video_loader.py
+Role: Video metadata extraction and keyframe generation.
+
+  Class: VideoLoader(BaseLoader)
+
+    Properties:
+      loader_type → "video"
+      output_dir  → config.loader_output_video
+      schema      → loaded from config.json_schema_dir / "video.json"
+
+    Method: extract_metadata(file_path: Path) -> dict
+      1. Run ffprobe (same pattern as AudioLoader) to get:
+         - duration_seconds
+         - resolution: {"width": int, "height": int}
+         - codec, fps (store as extra fields)
+      2. Call _extract_keyframes(file_path) to generate keyframe images.
+      3. Build metadata dict:
+         - keyframes_path: str(keyframes subdir) or "" if extraction failed
+         - tags: [] (populated by ComfyUI or v2.0 vision models)
+         - embedding_reference: "" (v2.0)
+         - loader_version, timestamp: standard
+
+    Method: _extract_keyframes(file_path: Path) -> Path | None
+      Creates a subdirectory under config.keyframes_dir named after the
+      video file stem (sanitized: alphanumeric + underscore only).
+      Runs ffmpeg scene detection command.
+      If output exceeds 20 frames, selects 20 evenly spaced.
+      Returns the keyframes subdirectory path, or None on failure.
+      Logs action on success, logs error on failure.
+
+    Method: enhance_with_comfyui(file_path: Path, metadata: dict) -> dict
+      If comfyui_client available and keyframes exist:
+        - Send each keyframe image to ComfyUI image tagging workflow
+        - Aggregate tags across frames (majority vote)
+        - Merge aggregated tags into metadata
+      Graceful degradation on failure.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- extract_metadata() returns correct duration and resolution (if ffprobe available).
+- _extract_keyframes() creates keyframe directory and images (if ffmpeg available).
+- Keyframe count capped at 20.
+- Graceful degradation when ffprobe/ffmpeg missing.
+- process() writes JSON to loader_output_video directory.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] VideoLoader extracts metadata via ffprobe.
+[ ] Keyframe extraction generates frame_0001.jpg etc. via ffmpeg.
+[ ] Output JSON conforms to video.json schema.
+[ ] Graceful degradation when tools are missing.
+[ ] All tests pass. make lint passes.
+
+================================================================================

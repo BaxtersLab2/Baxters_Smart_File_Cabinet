@@ -1,0 +1,102 @@
+================================================================================
+BLOCK E-1 — METADATA NORMALIZER
+Module E: Processing Pipeline
+================================================================================
+
+BLOCK ID:       E-1
+MODULE:         E — Processing Pipeline
+CRATE:          bsfc
+DEPENDS ON:     D-3, D-4, D-5, D-6
+BUILD ORDER:    13 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the metadata normalizer (Metadata Blaster per spec). Takes raw
+loader output dicts, validates them against JSON schemas, normalizes fields
+per metadata_normalization_rules.txt, and writes a row to the spreadsheet
+index (CSV).
+
+Normalization rules:
+  1. Timestamps → ISO 8601
+  2. File sizes → integer bytes
+  3. Tags → lowercase, comma-separated list
+  4. Validate against schema — reject if critically malformed
+  5. Fill missing fields with null
+  6. Validate embedding references are valid paths or empty strings
+  7. Write/append to spreadsheet index (CSV)
+  8. Log all normalization actions
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/metadata_normalizer.py
+Role: Validate, normalize, and index metadata.
+
+  Class: MetadataNormalizer
+    Constructor: MetadataNormalizer(config: BSFCConfig, logger: BSFCLogger)
+
+    Method: normalize(metadata: dict, file_type: str) -> dict
+      1. Load schema from config.json_schema_dir / f"{file_type}.json"
+      2. For each key in schema:
+         - If missing from metadata: set to null (None)
+         - If "timestamp" field: parse and reformat to ISO 8601
+         - If "tags" field: ensure list, lowercase all entries
+         - If "file_path" field: resolve to absolute path string
+      3. Return normalized dict.
+      Raises MetadataError if file_type has no schema.
+
+    Method: validate(metadata: dict, file_type: str) -> tuple[bool, list[str]]
+      Checks all schema keys exist (after normalize).
+      Returns (True, []) if valid.
+      Returns (False, [list of missing/invalid field names]) if not.
+
+    Method: index(metadata: dict) -> None
+      Append a row to config.spreadsheet_index (CSV file).
+      CSV columns (common across all types):
+        file_name, file_path, file_type, tags, loader_version, timestamp,
+        duplicate_status, junk_status, library_path, timeline_bucket,
+        last_action, last_action_timestamp, processing_notes
+      If CSV does not exist, create with header row first.
+      Uses csv.writer — proper quoting for commas in fields.
+
+    Method: update_index(file_path: str, updates: dict) -> None
+      Find the row in the CSV where file_path matches.
+      Update the specified columns. Rewrite the CSV.
+      This is used by downstream modules (duplicates, junk, library, timeline)
+      to update status fields.
+
+    Method: process(metadata: dict, file_type: str) -> dict
+      Convenience: normalize → validate → index → return normalized dict.
+      Logs action. Raises MetadataError on validation failure.
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- CSV chosen over XLSX for v1.0 — stdlib csv module, no openpyxl dependency.
+- update_index() rewrites the full CSV. For v1.0 with typical file counts
+  (< 100K rows) this is acceptable. v2.0 could use SQLite.
+- The CSV is the single source of truth for file status across all subsystems.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- normalize() adds missing fields as null.
+- normalize() lowercases all tags.
+- normalize() reformats timestamps to ISO 8601.
+- validate() returns False for critically missing fields.
+- index() creates CSV with header on first call.
+- index() appends row on subsequent calls.
+- update_index() correctly modifies a specific row.
+- process() chains normalize → validate → index.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] MetadataNormalizer normalizes all field types correctly.
+[ ] CSV index is created and appendable.
+[ ] update_index() modifies specific rows.
+[ ] All tests pass. make lint passes.
+
+================================================================================

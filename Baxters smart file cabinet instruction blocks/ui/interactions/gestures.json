@@ -1,0 +1,17 @@
+{
+  "swipe_left": {
+    "action": "open_settings_panel"
+  },
+
+  "swipe_right": {
+    "action": "close_settings_panel"
+  },
+
+  "swipe_down": {
+    "action": "collapse_panel"
+  },
+
+  "swipe_up": {
+    "action": "expand_panel"
+  }
+}

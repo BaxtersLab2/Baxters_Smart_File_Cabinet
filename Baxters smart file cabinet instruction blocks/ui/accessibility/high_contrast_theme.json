@@ -1,0 +1,10 @@
+{
+  "background": "#000000",
+  "panel_border": "#FFFFFF",
+  "accent": "#00FFFF",
+  "text_primary": "#FFFFFF",
+  "text_secondary": "#CCCCCC",
+  "indicator_success": "#00FF00",
+  "indicator_warning": "#FFFF00",
+  "indicator_error": "#FF0000"
+}

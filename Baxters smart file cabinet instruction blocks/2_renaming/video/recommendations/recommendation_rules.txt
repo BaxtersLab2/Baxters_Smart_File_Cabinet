@@ -1,0 +1,90 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO RECOMMENDATION ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/recommendations/
+
+ROLE:
+Generate deterministic, metadata‑driven video recommendations using embeddings, clusters, patterns, and semantic relationships. Provide local, privacy‑preserving recommendations without external models.
+
+OBJECTIVE:
+Produce a ranked list of recommended videos based on similarity, shared patterns, cluster membership, and semantic relationships.
+
+RECOMMENDATION RULES
+
+INPUT
+Receives:
+
+semantic_embedding.json
+
+embeddings.csv
+
+cluster assignments
+
+knowledge_graph.json
+
+relationship inference results
+
+patterns.json
+
+tags.csv
+
+content ratings
+
+RECOMMENDATION SIGNALS
+Use weighted combination of:
+
+embedding similarity (40%)
+
+cluster membership (20%)
+
+shared patterns (15%)
+
+tag overlap (10%)
+
+scene/action similarity (10%)
+
+audio profile similarity (5%)
+
+FILTERING
+Exclude:
+
+duplicates
+
+restricted content if user preference set
+
+videos with corrupted metadata
+
+RANKING
+Rank by:
+
+semantic similarity
+
+cluster cohesion
+
+pattern support
+
+metadata alignment
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/recommendations.json
+
+Format:
+{
+"recommendations": [
+{ "file": "video1.mp4", "score": 0.92 },
+{ "file": "video2.mp4", "score": 0.88 }
+]
+}
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] RECOMMENDATIONS: <video> → <N items>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO RECOMMENDATION ENGINE

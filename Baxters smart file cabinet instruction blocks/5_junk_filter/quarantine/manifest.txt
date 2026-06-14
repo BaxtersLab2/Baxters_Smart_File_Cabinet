@@ -1,0 +1,9 @@
+JUNK QUARANTINE MANIFEST
+
+This manifest tracks all files moved to junk quarantine.
+
+Format:
+[timestamp] [original_path] [reason] [file_id]
+
+Example:
+2026-01-26T12:00:00Z /path/to/file.tmp temp_file SFC-ABC123-001

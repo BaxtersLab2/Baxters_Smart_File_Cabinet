@@ -1,0 +1,24 @@
+{
+  "panel_open": {
+    "type": "fade_in",
+    "duration_ms": 150,
+    "easing": "ease-out"
+  },
+  "panel_close": {
+    "type": "fade_out",
+    "duration_ms": 150,
+    "easing": "ease-in"
+  },
+  "collapse": {
+    "type": "height_collapse",
+    "duration_ms": 120
+  },
+  "expand": {
+    "type": "height_expand",
+    "duration_ms": 120
+  },
+  "hover": {
+    "type": "color_shift",
+    "duration_ms": 80
+  }
+}

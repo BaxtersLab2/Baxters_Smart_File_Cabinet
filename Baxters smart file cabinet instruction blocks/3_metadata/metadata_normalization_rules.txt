@@ -1,0 +1,10 @@
+METADATA NORMALIZATION RULES
+
+1. Normalize all timestamps to ISO 8601 format.
+2. Convert file sizes to bytes (integer).
+3. Standardize tag formats: lowercase, comma-separated.
+4. Validate JSON against schemas before acceptance.
+5. Fill missing fields with null or default values.
+6. Ensure embedding references are valid paths or IDs.
+7. Update spreadsheet index with normalized data.
+8. Log normalization actions.

@@ -1,0 +1,16 @@
+VIDEO LOADER INTERFACE
+
+INPUT:
+- Absolute file path to video file.
+
+OUTPUT:
+- JSON metadata file written to:
+  /workspace/baxters smart file cabinet/2_loaders/output/video/
+
+EXPECTED JSON FORMAT:
+- Must follow video.json schema.
+
+NOTES:
+- Loader may extract keyframes.
+- Keyframes must be stored in:
+  /workspace/baxters smart file cabinet/2_loaders/output/video/keyframes/

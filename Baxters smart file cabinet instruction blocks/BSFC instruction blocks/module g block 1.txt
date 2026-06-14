@@ -1,0 +1,130 @@
+================================================================================
+BLOCK G-1 — COMFYUI REST CLIENT
+Module G: ComfyUI Integration
+================================================================================
+
+BLOCK ID:       G-1
+MODULE:         G — ComfyUI Integration
+CRATE:          bsfc
+DEPENDS ON:     C-2
+BUILD ORDER:    19 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the ComfyUI REST client. This is the bridge between BSFC and a
+locally-running ComfyUI server. The client provides: server availability
+detection, workflow submission, and result retrieval. When ComfyUI is
+unavailable, all methods fail gracefully — no exceptions propagate.
+
+This block builds the client. Block G-2 wires it into the loaders.
+
+--------------------------------------------------------------------------------
+EXTERNAL DEPENDENCIES & INTEGRATION POINTS
+--------------------------------------------------------------------------------
+- ComfyUI server at http://<host>:<port> (default localhost:8188)
+- REST API endpoints used:
+    GET  /system_stats     — health check / ping
+    POST /prompt           — submit a workflow prompt
+    GET  /history/<id>     — retrieve execution result
+    GET  /view?filename=X  — retrieve output images/files
+- Data flow: BSFC sends file path → ComfyUI processes → BSFC retrieves tags
+- ComfyUI must have the relevant workflows pre-installed:
+    - Image tagging workflow
+    - Audio tagging workflow
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/comfyui_client.py
+Role: REST client for ComfyUI server.
+
+  Class: ComfyUIClient
+    Constructor: ComfyUIClient(host: str = COMFYUI_DEFAULT_HOST,
+                                port: int = COMFYUI_DEFAULT_PORT,
+                                timeout: int = COMFYUI_TIMEOUT_SECONDS)
+
+    Property: base_url -> str
+      Returns f"http://{host}:{port}"
+
+    Property: is_available -> bool
+      Cached result of last ping. Starts as False.
+      Updated by ping().
+
+    Method: ping() -> bool
+      Sends GET to /system_stats with timeout.
+      If 200 response: sets is_available = True, returns True.
+      If any error (ConnectionError, Timeout, etc.): sets is_available = False,
+      returns False. NEVER raises — always returns bool.
+
+    Method: submit_prompt(workflow: dict) -> str | None
+      Sends POST to /prompt with JSON body {"prompt": workflow}.
+      Returns the prompt_id string on success.
+      Returns None on failure (logs error via ComfyUIError but catches it).
+
+    Method: get_result(prompt_id: str, poll_interval: float = 1.0,
+                        max_wait: float = 60.0) -> dict | None
+      Polls GET /history/<prompt_id> until execution is complete or timeout.
+      Returns the output dict on success.
+      Returns None on timeout or error.
+
+    Method: get_image_tags(file_path: Path) -> list[str]
+      Convenience method for image tagging:
+        1. Build an image tagging workflow dict with the file path
+        2. submit_prompt()
+        3. get_result()
+        4. Parse tags from result
+        5. Return list of tag strings
+      Returns empty list on any failure.
+
+    Method: get_audio_tags(file_path: Path) -> list[str]
+      Convenience method for audio tagging:
+        1. Build an audio tagging workflow dict with the file path
+        2. submit_prompt()
+        3. get_result()
+        4. Parse tags from result
+        5. Return list of tag strings
+      Returns empty list on any failure.
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Uses the requests library (already in requirements.txt).
+- All methods that talk to ComfyUI are wrapped in try/except. If the server
+  is down, every method returns a safe default (False, None, or []).
+- Workflow dicts are built inline. For v1.0, they are minimal templates.
+  Future versions may load workflow JSON from files.
+- The ping() result is cached but can be re-checked by calling ping() again.
+
+--------------------------------------------------------------------------------
+SAFETY & SECURITY NOTES
+--------------------------------------------------------------------------------
+- Only connects to localhost by default. Do not expose to network.
+- File paths sent to ComfyUI must be validated (Path.exists()) before sending.
+- No credentials — ComfyUI API is unauthenticated by default.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- ping() returns False when server is not running (mock requests.get to raise).
+- ping() returns True when server responds 200 (mock).
+- submit_prompt() returns prompt_id on success (mock).
+- submit_prompt() returns None on connection error (mock).
+- get_result() returns output dict when execution completes (mock).
+- get_result() returns None on timeout (mock poll).
+- get_image_tags() returns tag list on success (mock full flow).
+- get_image_tags() returns [] on failure.
+- is_available property matches last ping result.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] ComfyUIClient connects to configurable host:port.
+[ ] All methods fail gracefully — no exceptions propagate.
+[ ] ping(), submit_prompt(), get_result() all work with mocked HTTP.
+[ ] Convenience methods return [] on failure.
+[ ] All tests in test_comfyui.py pass.
+[ ] make lint passes.
+
+================================================================================

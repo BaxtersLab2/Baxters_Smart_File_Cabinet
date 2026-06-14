@@ -1,0 +1,90 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SEMANTIC NAVIGATION ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/navigation/
+
+ROLE:
+Provide a structured semantic navigation system that allows traversal through videos using scenes, actions, objects, clusters, neighborhoods, and relationships. Enable intuitive movement through the library based on meaning, not filenames.
+
+OBJECTIVE:
+Create deterministic navigation paths such as “from cooking → kitchen → indoor scenes → quiet scenes → evening lighting,” using only local metadata and graph structures.
+
+SEMANTIC NAVIGATION RULES
+
+INPUT
+Receives:
+
+neighborhoods.json
+
+similarity_graph.json
+
+knowledge_graph.json
+
+cluster assignments
+
+semantic embeddings
+
+scene classifications
+
+chapter structures
+
+patterns.json
+
+NAVIGATION MODES
+Support:
+
+scene‑based navigation
+
+action‑based navigation
+
+object‑based navigation
+
+cluster navigation
+
+neighborhood navigation
+
+pattern navigation
+
+relationship‑based navigation
+
+NAVIGATION PATH GENERATION
+A valid navigation path is created when:
+
+graph edges connect nodes
+
+semantic similarity ≥ 0.75
+
+scene/action continuity exists
+
+pattern sequences align
+
+chapter transitions match
+
+PATH FORMAT
+Each path stored as:
+{
+"start": "<video>",
+"end": "<video>",
+"steps": [
+{ "via": "scene:kitchen", "file": "videoA.mp4" },
+{ "via": "action:cooking", "file": "videoB.mp4" },
+{ "via": "cluster:food", "file": "videoC.mp4" }
+],
+"length": N
+}
+
+OUTPUT
+Write to:
+/library/index/navigation_paths.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] NAVIGATION PATHS: updated
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SEMANTIC NAVIGATION ENGINE

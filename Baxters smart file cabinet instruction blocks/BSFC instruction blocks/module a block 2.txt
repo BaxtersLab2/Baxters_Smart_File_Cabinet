@@ -1,0 +1,87 @@
+================================================================================
+BLOCK A-2 — DIRECTORY TREE & FILE LAYOUT
+Module A: Scope & Folder Tree
+================================================================================
+
+BLOCK ID:       A-2
+MODULE:         A — Scope & Folder Tree
+CRATE:          bsfc
+DEPENDS ON:     A-1
+BUILD ORDER:    2 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Define the complete source code directory tree for the BSFC application. The
+existing spec/rules folders (0_system/, 1_intake/, 2_loaders/, etc.) remain
+untouched — they are runtime data directories. This block defines where the
+Python source code lives.
+
+All source code goes under src/bsfc/. The existing numbered folders are the
+app's working directories, not source directories.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+Directory tree to create (code only — spec folders already exist):
+
+  Baxters smart file cabinet/
+  ├── main.py                          # Entry point
+  ├── pyproject.toml                   # Package metadata & deps
+  ├── requirements.txt                 # Pip dependencies
+  ├── Makefile                         # Build/test/package targets
+  ├── src/
+  │   └── bsfc/
+  │       ├── __init__.py              # Package init, version
+  │       ├── __main__.py              # python -m bsfc support
+  │       ├── config.py                # Central configuration
+  │       ├── errors.py                # Error types
+  │       ├── logger.py                # Logging engine
+  │       ├── state.py                 # System state read/write
+  │       ├── intake.py                # File classifier & router
+  │       ├── comfyui_client.py        # ComfyUI REST client
+  │       ├── metadata_normalizer.py   # Normalize loader outputs
+  │       ├── duplicate_resolver.py    # 4-rule duplicate detection
+  │       ├── junk_filter.py           # 7-rule junk classification
+  │       ├── library_organizer.py     # Path assignment & linking
+  │       ├── timeline_engine.py       # Temporal bucketing
+  │       ├── search_engine.py         # Tag-match search
+  │       ├── orchestrator.py          # Pipeline runner
+  │       ├── loaders/
+  │       │   ├── __init__.py
+  │       │   ├── base_loader.py       # Abstract loader interface
+  │       │   ├── audio_loader.py
+  │       │   ├── image_loader.py
+  │       │   ├── video_loader.py
+  │       │   └── document_loader.py
+  │       └── gui/
+  │           ├── __init__.py
+  │           └── main_panel.py        # PyQt6 floating panel
+  └── tests/
+      ├── __init__.py
+      ├── test_config.py
+      ├── test_intake.py
+      ├── test_loaders.py
+      ├── test_metadata.py
+      ├── test_duplicates.py
+      ├── test_junk.py
+      ├── test_library.py
+      ├── test_timeline.py
+      ├── test_search.py
+      ├── test_orchestrator.py
+      └── test_comfyui.py
+
+IMPORTANT: The existing numbered folders (0_system/, 1_intake/, 2_loaders/,
+etc.) are RUNTIME DATA directories. The app reads/writes to them at runtime.
+They are NOT source code. Do not move or restructure them.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] All directories listed above exist.
+[ ] All .py files exist as empty files or with pass/docstring stubs.
+[ ] The existing spec/rules folders are untouched.
+[ ] python3 -c "import bsfc" works with PYTHONPATH=src (no import errors).
+
+================================================================================

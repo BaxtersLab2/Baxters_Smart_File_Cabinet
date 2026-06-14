@@ -1,0 +1,88 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO STORYBOARD ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/storyboard/
+
+ROLE:
+Generate a visual storyboard representation of the video using selected keyframes and event boundaries. Provide a structured, chronological visual summary for browsing and UI display.
+
+OBJECTIVE:
+Create a deterministic storyboard of 4–12 frames representing major events, scene changes, and semantic transitions.
+
+STORYBOARD RULES
+
+INPUT
+Receives:
+
+keyframes
+
+timeline events
+
+event summaries
+
+normalized metadata
+
+FRAME SELECTION
+Select storyboard frames using:
+
+first frame of video
+
+first frame of each event
+
+first frame of each scene change
+
+final frame of video
+
+Limit:
+
+Minimum: 4 frames
+
+Maximum: 12 frames
+
+FRAME LABELS
+Each storyboard frame must include:
+
+timestamp
+
+event summary (if available)
+
+dominant object(s)
+
+dominant scene
+
+action (if present)
+
+OUTPUT FORMAT
+Store storyboard in:
+/2_renaming/tmp/<videoID>/storyboard/
+
+Files:
+
+frame_0001.jpg
+
+frame_0002.jpg
+
+...
+
+storyboard.json
+
+storyboard.json  format:
+{
+"frames": [
+{ "file": "frame_0001.jpg", "timestamp": "...", "label": "..." },
+...
+],
+"frame_count": N
+}
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] STORYBOARD: <video> → <N frames>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO STORYBOARD ENGINE

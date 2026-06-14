@@ -1,0 +1,102 @@
+================================================================================
+BLOCK C-2 — CONFIGURATION & PATHS
+Module C: Core / Shared
+================================================================================
+
+BLOCK ID:       C-2
+MODULE:         C — Core / Shared
+CRATE:          bsfc
+DEPENDS ON:     C-1
+BUILD ORDER:    5 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Build the runtime configuration system. BSFC is file-based — config is derived
+from the project's own directory structure. The config object resolves all
+runtime paths relative to the project root (the folder containing main.py).
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/config.py (extend from C-1)
+Role: Add the BSFCConfig class below the constants.
+
+  Class: BSFCConfig
+    Purpose: Immutable runtime configuration. Created once at startup.
+             All paths are pathlib.Path objects resolved relative to
+             the project root.
+
+    Constructor: BSFCConfig(project_root: Path)
+      - project_root: the folder containing main.py
+      - All other paths derived from project_root
+
+    Properties (all pathlib.Path):
+      system_dir        → project_root / "0_system"
+      intake_dir        → project_root / "1_intake"
+      loaders_dir       → project_root / "2_loaders"
+      renaming_dir      → project_root / "2_renaming"
+      metadata_dir      → project_root / "3_metadata"
+      json_schema_dir   → metadata_dir / "json_schema"
+      duplicate_dir     → project_root / "4_duplicate_resolver"
+      duplicate_quarantine → duplicate_dir / "quarantine"
+      junk_dir          → project_root / "5_junk_filter"
+      junk_quarantine   → junk_dir / "quarantine"
+      library_dir       → project_root / "6_library_scope"
+      timeline_dir      → project_root / "7_timeline"
+      timeline_buckets  → timeline_dir / "buckets"
+      logs_dir          → project_root / "8_logs"
+
+      # Loader output directories
+      loader_output_audio    → loaders_dir / "output" / "audio"
+      loader_output_image    → loaders_dir / "output" / "image"
+      loader_output_video    → loaders_dir / "output" / "video"
+      loader_output_document → loaders_dir / "output" / "document"
+      keyframes_dir          → loaders_dir / "output" / "video" / "keyframes"
+
+      # State files
+      system_state_file   → system_dir / "system_state.txt"
+      schedule_rules_file → system_dir / "schedule_rules.txt"
+
+      # Log files
+      actions_log  → logs_dir / "actions.log"
+      errors_log   → logs_dir / "errors.log"
+      audit_log    → logs_dir / "audit.log"
+
+      # Spreadsheet index
+      spreadsheet_index → metadata_dir / "index.csv"
+
+    Properties (non-path):
+      comfyui_host: str   (default COMFYUI_DEFAULT_HOST)
+      comfyui_port: int   (default COMFYUI_DEFAULT_PORT)
+
+    Method: validate() -> list[str]
+      Checks that all required directories exist. Returns a list of
+      missing paths (empty list = all good). Does NOT create directories.
+
+    Method: ensure_directories() -> None
+      Creates any missing directories from the path list above.
+      Uses mkdir(parents=True, exist_ok=True). Safe to call multiple times.
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Config is a plain Python class, not a dataclass — it needs computed
+  properties derived from project_root.
+- No config file (TOML/YAML) for v1.0. All paths are conventional.
+  ComfyUI host/port can be overridden via environment variables
+  (BSFC_COMFYUI_HOST, BSFC_COMFYUI_PORT).
+- The spreadsheet index is a CSV file (not XLSX) for v1.0 — stdlib only,
+  no openpyxl dependency needed.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] BSFCConfig(project_root) creates a valid config with all paths resolved.
+[ ] config.validate() returns empty list when all spec directories exist.
+[ ] config.ensure_directories() creates any missing output/quarantine dirs.
+[ ] Env var overrides for ComfyUI host/port work correctly.
+[ ] make lint passes.
+
+================================================================================

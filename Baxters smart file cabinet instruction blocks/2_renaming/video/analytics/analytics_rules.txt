@@ -1,0 +1,86 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO ANALYTICS ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/analytics/
+
+ROLE:
+Compute quantitative analytics for each video, including complexity scores, motion metrics, audio dynamics, semantic density, and structural statistics. Provide deterministic metrics for dashboards and trend analysis.
+
+OBJECTIVE:
+Produce a structured analytics profile that quantifies the video’s characteristics without requiring heavy ML models.
+
+ANALYTICS RULES
+
+INPUT
+Receives:
+
+timeline.json
+
+chapters.json
+
+scenes.json
+
+audio_features.json
+
+semantic_embedding.json
+
+multimodal_fusion.json
+
+normalized metadata
+
+ANALYTICS METRICS
+Compute:
+
+motion complexity score
+
+audio dynamics score
+
+scene diversity index
+
+chapter complexity index
+
+event density
+
+semantic density (embedding variance)
+
+temporal smoothness
+
+highlight frequency
+
+duration‑normalized activity score
+
+METRIC FORMULAS
+Examples:
+motion_complexity = avg(motion_peaks) × event_density
+scene_diversity = unique_scenes / total_scenes
+semantic_density = variance(embedding_vectors)
+
+ANALYTICS PROFILE
+Store as:
+{
+"motion_complexity": <float>,
+"audio_dynamics": <float>,
+"scene_diversity": <float>,
+"chapter_complexity": <float>,
+"event_density": <float>,
+"semantic_density": <float>,
+"temporal_smoothness": <float>,
+"highlight_frequency": <float>,
+"activity_score": <float>
+}
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/analytics.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] ANALYTICS: <video> → profile generated
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO ANALYTICS ENGINE

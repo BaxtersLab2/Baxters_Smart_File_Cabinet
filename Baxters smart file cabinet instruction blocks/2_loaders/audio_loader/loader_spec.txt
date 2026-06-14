@@ -1,0 +1,7 @@
+AUDIO LOADER SPEC
+
+Loader Type: Audio
+Input: Audio file path
+Process: Extract tags using ComfyUI Audio Tag Extractor
+Output: JSON metadata conforming to audio.json schema
+Output Location: /2_loaders/output/audio/

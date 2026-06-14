@@ -1,0 +1,11 @@
+{
+  "file_name": "string",
+  "file_path": "string",
+  "title": "string",
+  "summary": "string",
+  "keywords": ["string"],
+  "language": "string",
+  "tags": ["string"],
+  "loader_version": "string",
+  "timestamp": "string"
+}

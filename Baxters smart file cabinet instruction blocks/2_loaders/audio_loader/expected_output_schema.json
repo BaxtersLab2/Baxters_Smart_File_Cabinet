@@ -1,0 +1,15 @@
+{
+  "file_name": "string",
+  "file_path": "string",
+  "instrument": "string",
+  "genre": "string",
+  "bpm": "number",
+  "key": "string",
+  "pitch": "string",
+  "duration_seconds": "number",
+  "waveform_quality": "string",
+  "tags": ["string"],
+  "confidence": "number",
+  "loader_version": "string",
+  "timestamp": "string"
+}

@@ -1,0 +1,77 @@
+DUPLICATE DETECTION RULES
+
+INPUT
+Receives:
+
+normalized_metadata.json
+
+embedding_signature
+
+duration
+
+resolution
+
+fps
+
+tag list
+
+description
+
+EXACT DUPLICATE RULE
+A video is an exact duplicate if:
+
+duration difference ≤ 0.1s
+
+resolution identical
+
+fps identical
+
+embedding_signature identical
+
+file hash identical
+
+NEAR‑DUPLICATE RULE
+A video is a near‑duplicate if:
+
+duration difference ≤ 1.0s
+
+resolution difference ≤ 10%
+
+embedding_signature Hamming distance ≤ 3
+
+tag overlap ≥ 2 tags
+
+SEMANTIC DUPLICATE RULE
+A video is semantically identical if:
+
+embedding_signature cluster match
+
+description similarity ≥ 0.85
+
+object/scene/action overlap ≥ 70%
+
+OUTPUT
+Write results to:
+/2_renaming/tmp/<videoID>/duplicate_report.json
+
+Format:
+{
+"is_duplicate": true|false,
+"duplicate_type": "exact"|"near"|"semantic"|null,
+"matched_file": "filename.ext",
+"confidence": number
+}
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] DUPLICATE CHECK: <video> → <result>
+
+SAFETY
+
+Never delete files
+
+Never overwrite files
+
+Never modify SOC logic
+
+Fully reversible

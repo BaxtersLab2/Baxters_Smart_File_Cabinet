@@ -1,0 +1,12 @@
+{
+  "file_id": "string",
+  "file_name": "string",
+  "file_type": "string",
+  "timeline_bucket": "string",
+  "created_date": "string",
+  "modified_date": "string",
+  "imported_date": "string",
+  "library_path": "string",
+  "tags": ["string"],
+  "metadata_summary": "string"
+}

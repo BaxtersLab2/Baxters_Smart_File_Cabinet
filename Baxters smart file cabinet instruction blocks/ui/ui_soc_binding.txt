@@ -1,0 +1,63 @@
+UI-SOC BINDING SPEC
+
+This block defines the deterministic, reversible, file-based binding layer between the GUI and SOC’s operational control files.
+
+STATE FILES (READ/WRITE)
+
+1. /0_system/system_state.txt
+   - state = ON | OFF | PAUSED
+   - last_changed = timestamp
+   - schedule_enabled = true | false
+   - next_scheduled_run = timestamp
+
+2. /0_system/schedule_rules.txt
+   - schedule_mode = daily | weekly | interval | none
+   - schedule_time = HH:MM
+   - schedule_day = Monday–Sunday
+   - schedule_interval_hours = number
+   - schedule_enabled = true | false
+
+UI → SOC BINDINGS
+
+SECTION: SYSTEM STATE
+- Dropdown (OFF/ON/PAUSED) → writes to system_state.txt
+- APPLY STATE button → commits changes and updates last_changed
+- Indicator Light → reads from system_state.txt
+
+SECTION: MANUAL CONTROL
+- RUN NOW button:
+    - Writes "manual_run_requested = true" to system_state.txt
+    - Does NOT activate workflow
+- OPEN LOGS button:
+    - Opens /8_logs/ folder (UI-only action)
+
+SECTION: SCHEDULING
+- ENABLE SCHEDULE toggle → writes schedule_enabled
+- SCHEDULE MODE dropdown → writes schedule_mode
+- TIME PICKER → writes schedule_time
+- DAY PICKER → writes schedule_day
+- INTERVAL PICKER → writes schedule_interval_hours
+- APPLY SCHEDULE button:
+    - Updates schedule_rules.txt
+    - Updates next_scheduled_run in system_state.txt
+
+SECTION: STATUS SUMMARY
+- All fields read-only
+- Values pulled from system_state.txt and schedule_rules.txt
+
+SECTION: QUICK ACCESS
+- Buttons open folders only (UI-only)
+- No workflow execution
+
+EVENT RULES
+1. UI must never activate the Smart File Cabinet.
+2. UI must never run loaders or workflow stages.
+3. UI must only modify state files.
+4. UI must log all state changes to audit.log:
+   [timestamp] UI ACTION: <action> (value: <value>)
+
+NO SKINTERFACE DEPENDENCY
+- GUI does not call Skinterface.
+- GUI does not require Skinterface.
+- GUI is fully functional without Skinterface.
+- Skinterface may skin or transform the GUI later, but no hooks are required.

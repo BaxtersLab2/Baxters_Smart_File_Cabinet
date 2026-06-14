@@ -1,0 +1,73 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO HIGHLIGHT EXTRACTION ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/highlights/
+
+ROLE:
+Identify the most visually or semantically significant moments in a video using motion peaks, event boundaries, and fused metadata. Provide highlight timestamps for browsing, previewing, and UI display.
+
+OBJECTIVE:
+Produce 3–8 deterministic highlight moments without requiring heavy temporal models. Maintain reversibility and zero SOC activation.
+
+HIGHLIGHT EXTRACTION RULES
+
+INPUT
+Receives:
+
+keyframes with timestamps
+
+timeline events
+
+motion peaks
+
+object/scene/action changes
+
+embedding shifts
+
+HIGHLIGHT CRITERIA
+A moment qualifies as a highlight if any of the following occur:
+
+major scene change
+
+major object change
+
+action onset or transition
+
+motion peak
+
+embedding shift > 0.20
+
+event summary contains a strong verb (walks, cooks, drives, etc.)
+
+HIGHLIGHT LIMITS
+Minimum: 3 highlights
+
+Maximum: 8 highlights
+
+Must be chronologically ordered
+
+Must not cluster within <1 second of each other
+
+HIGHLIGHT FORMAT
+Each highlight stored as:
+{
+"timestamp": "00:00:07",
+"reason": "scene_change",
+"summary": "Person enters the kitchen."
+}
+
+OUTPUT
+Write to:
+/2_renaming/tmp/<videoID>/highlights.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] HIGHLIGHTS: <video> → <N highlights>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO HIGHLIGHT EXTRACTION ENGINE

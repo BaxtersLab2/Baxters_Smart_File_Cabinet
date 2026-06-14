@@ -1,0 +1,143 @@
+================================================================================
+BLOCK H-2 — MAIN ENTRY POINT
+Module H: Core Pipeline
+================================================================================
+
+BLOCK ID:       H-2
+MODULE:         H — Core Pipeline
+CRATE:          bsfc
+DEPENDS ON:     H-1, C-2, C-3, G-1
+BUILD ORDER:    22 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+The main entry point for BSFC. Handles argument parsing, configuration
+loading, system state initialization, and the main event loop. This is what
+the launcher script (installed by .deb) invokes.
+
+Two operational modes:
+  1. DAEMON MODE (default): Runs continuously. Checks system_state.txt and
+     schedule_rules.txt on each loop iteration. If state=active and schedule
+     permits, runs the orchestrator on the watched directory.
+  2. SINGLE-RUN MODE (--once): Process the watched directory once and exit.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/__main__.py
+Role: Entry point when running `python -m bsfc`.
+
+  Simply imports and calls main():
+    from bsfc.main import main
+    main()
+
+FILE: src/bsfc/main.py
+Role: CLI parsing, setup, main loop.
+
+  Function: parse_args() -> argparse.Namespace
+    --config PATH    : Path to bsfc_config.json (default: ~/.config/bsfc/bsfc_config.json)
+    --once           : Process once and exit (no loop)
+    --source PATH    : Override watched directory
+    --library PATH   : Override library root
+    --verbose        : Set log level to DEBUG
+    --version        : Print version, exit
+    --no-comfyui     : Disable ComfyUI even if server is available
+
+  Function: setup(args: argparse.Namespace) -> tuple[BSFCConfig, BSFCLogger,
+                                                       SystemState, ComfyUIClient | None]
+    1. Load or create BSFCConfig from args.config.
+    2. Override config fields from CLI args (source, library).
+    3. Initialize BSFCLogger.
+    4. Initialize SystemState (reads system_state.txt).
+    5. If not args.no_comfyui: Create ComfyUIClient, call ping().
+       If ping fails: log warning, set client to None.
+    6. Return (config, logger, state, client).
+
+  Function: main_loop(orchestrator: Orchestrator, state: SystemState,
+                       config: BSFCConfig, logger: BSFCLogger) -> None
+    while True:
+        state.refresh()  # re-read system_state.txt
+        if state.current_state == "active":
+            if state.schedule_permits_now():
+                result = orchestrator.run(config.watched_dir)
+                write_status_file(config.status_file_path, result)
+            else:
+                logger.log_debug("Schedule: outside active window")
+        elif state.current_state == "paused":
+            logger.log_debug("Paused — skipping cycle")
+        sleep(config.poll_interval_seconds)  # default 30s
+
+  Function: main() -> None
+    args = parse_args()
+    if args.version:
+        print(f"BSFC v{__version__}")
+        return
+    config, logger, state, client = setup(args)
+    orchestrator = Orchestrator(config, logger, state, client)
+    orchestrator.build_pipeline()
+    logger.log_info(f"BSFC started — watching {config.watched_dir}")
+    if args.once:
+        result = orchestrator.run(config.watched_dir)
+        write_status_file(config.status_file_path, result)
+    else:
+        main_loop(orchestrator, state, config, logger)
+
+  Function: write_status_file(path: Path, result: RunResult) -> None
+    Writes last run result as JSON to the status file.
+    UI reads this file for the Status Summary section.
+    Format:
+      {
+        "last_run": "2025-01-15T14:30:00",
+        "processed": 12,
+        "duplicates": 2,
+        "junk": 1,
+        "errors": 0
+      }
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- main_loop is intentionally simple: sleep-poll-run. No filesystem watchers
+  or inotify for v1.0 — those are v2.0 enhancements.
+- The status file is the ONLY communication channel from the daemon to the UI.
+  The UI reads it. The daemon writes it. No IPC, no sockets, no shared memory.
+- SystemState.refresh() re-reads from disk on every cycle so the UI can
+  change state at any time by writing to system_state.txt.
+- ComfyUI is probed once at startup. If it comes online later, the loaders
+  will re-check via client.ping() on each run (see G-1).
+
+--------------------------------------------------------------------------------
+EXIT & SIGNAL HANDLING
+--------------------------------------------------------------------------------
+- SIGINT (Ctrl+C): Graceful shutdown — log "BSFC shutting down", exit 0.
+- SIGTERM: Same as SIGINT.
+- No signal handler for SIGHUP in v1.0.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- parse_args() returns correct defaults.
+- parse_args() respects --once, --source, --verbose, --no-comfyui.
+- setup() creates config, logger, state objects.
+- setup() with --no-comfyui returns client=None.
+- main_loop runs one cycle when state=active and schedule permits (mock sleep).
+- main_loop skips when state=paused.
+- write_status_file() produces valid JSON with expected keys.
+- main() with --once runs orchestrator.run() exactly once.
+- main() with --version prints version and exits.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] __main__.py can be invoked with `python -m bsfc`.
+[ ] parse_args() handles all flags.
+[ ] Daemon loop checks state and schedule on each cycle.
+[ ] --once mode processes once and exits.
+[ ] Status file written after each run.
+[ ] SIGINT/SIGTERM handled gracefully.
+[ ] All tests pass.
+[ ] make lint passes.
+
+================================================================================

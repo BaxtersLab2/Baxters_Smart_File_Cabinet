@@ -1,0 +1,84 @@
+TAGGING RULES
+
+INPUT
+Receives from Temporal Fusion Engine:
+
+tag candidates
+
+confidence scores
+
+object list
+
+scene list
+
+action list
+
+embedding keywords
+
+fusion metadata
+
+TAG PRIORITY
+Tags selected in this order:
+
+Action (if present and confidence ≥ 0.25)
+
+Dominant object
+
+Dominant scene
+
+Embedding keyword fallback
+
+TAG FORMAT
+
+lowercase
+
+hyphenated
+
+≤16 characters
+
+max 3 tags
+
+must be semantically relevant
+
+must not contain spaces or punctuation
+
+DESCRIPTION GENERATION
+Generate a 1–2 sentence summary:
+
+mention dominant scene
+
+mention primary object(s)
+
+mention action if present
+
+avoid hallucination
+
+avoid subjective language
+
+Example:
+"A person is cooking in a kitchen. The scene shows utensils, counters, and steady indoor lighting."
+
+OUTPUT
+Return:
+
+final_tag_list
+
+description
+
+confidence summary
+
+recommended filename stem
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] TAGGING: <video> → <tag1>, <tag2>, <tag3>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Never overwrite existing metadata
+
+Fully reversible

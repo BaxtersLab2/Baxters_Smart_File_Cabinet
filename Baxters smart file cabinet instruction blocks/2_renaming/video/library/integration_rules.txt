@@ -1,0 +1,71 @@
+LIBRARY INTEGRATION RULES
+
+INPUT
+Receives:
+
+final semantic filename
+
+normalized metadata
+
+duplicate report
+
+tag list
+
+description
+
+LIBRARY PATH RULE
+Place videos using:
+/library/videos/<primary_tag>/<semantic_filename>
+
+Example:
+/library/videos/cooking/kitchen_cooking_home_aa12.mp4
+
+INDEX UPDATE
+Update:
+
+/library/index/videos.csv
+
+/library/index/tags.csv
+
+/library/index/embeddings.csv
+
+Fields:
+filename, tags, duration, resolution, fps, embedding_signature, description, duplicate_status
+
+TAG REGISTRY UPDATE
+Add new tags to:
+/library/tags/tag_registry.json
+
+DUPLICATE HANDLING
+If duplicate_report.is_duplicate = true:
+
+Move file to: /library/quarantine/duplicates/
+
+Do not index
+
+Do not rename
+
+Do not delete
+
+OUTPUT
+Return:
+
+final library path
+
+index entry
+
+duplicate status
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] LIBRARY INTEGRATION: <video> → <path>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Never delete files
+
+Fully reversible

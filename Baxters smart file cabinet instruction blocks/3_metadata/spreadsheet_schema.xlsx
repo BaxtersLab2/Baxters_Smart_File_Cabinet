@@ -1,0 +1,69 @@
+# Smart File Cabinet Master Index Spreadsheet Schema
+
+This file defines the schema for the smart_file_cabinet_index spreadsheet.
+
+Columns (in order):
+
+1. file_id - Unique identifier for each file. Format: SFC-<hash-prefix>-<increment>
+2. file_name - Original filename.
+3. file_extension - Lowercase extension (wav, jpg, mp4, txt, etc.)
+4. file_type - audio / image / video / document / code / other
+5. original_path - Full path where the file was first detected.
+6. library_path - Final Library Scope location (soft-link or moved).
+7. hash_sha256 - Full SHA-256 hash for duplicate detection.
+8. size_bytes - File size in bytes.
+9. created_date - File creation timestamp.
+10. modified_date - Last modified timestamp.
+11. imported_date - Date the Smart File Cabinet indexed the file.
+12. timeline_bucket - Auto-generated grouping: YYYY/MM/DD/HH
+13. duplicate_status - none / primary / duplicate / quarantined
+14. junk_status - none / candidate / quarantined
+15. tags - Comma-separated semantic tags.
+16. embedding_reference - Path or ID for vision/audio embeddings.
+
+--- AUDIO METADATA FIELDS ---
+
+17. audio_instrument
+18. audio_genre
+19. audio_bpm
+20. audio_key
+21. audio_pitch
+22. audio_duration_seconds
+23. audio_waveform_quality
+24. audio_loader_confidence
+
+--- IMAGE METADATA FIELDS ---
+
+25. image_subjects
+26. image_colors
+27. image_tags
+28. image_resolution
+29. image_aspect_ratio
+30. image_loader_confidence
+
+--- VIDEO METADATA FIELDS ---
+
+31. video_duration_seconds
+32. video_resolution
+33. video_keyframes_path
+34. video_tags
+
+--- DOCUMENT METADATA FIELDS ---
+
+35. document_title
+36. document_summary
+37. document_keywords
+38. document_language
+
+--- CODE METADATA FIELDS ---
+
+39. code_language
+40. code_dependencies
+41. code_module_type
+
+--- SYSTEM FIELDS ---
+
+42. loader_used - audio_loader / image_loader / video_loader / document_loader / code_loader
+43. processing_notes - Freeform notes for the agent.
+44. last_action - intake / loader / metadata / duplicate_resolver / junk_filter / library_organizer / timeline_update
+45. last_action_timestamp

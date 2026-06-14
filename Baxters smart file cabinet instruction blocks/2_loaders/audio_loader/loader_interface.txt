@@ -1,0 +1,15 @@
+AUDIO LOADER INTERFACE
+
+INPUT:
+- Absolute file path to audio file.
+
+OUTPUT:
+- JSON metadata file written to:
+  /workspace/baxters smart file cabinet/2_loaders/output/audio/
+
+EXPECTED JSON FORMAT:
+- Must follow audio.json schema.
+
+NOTES:
+- Loader may use ComfyUI Audio Tag Extractor.
+- Must not generate audio or modify audio files.

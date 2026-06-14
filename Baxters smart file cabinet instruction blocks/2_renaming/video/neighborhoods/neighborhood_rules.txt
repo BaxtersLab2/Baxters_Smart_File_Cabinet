@@ -1,0 +1,72 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO NEIGHBORHOOD ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/neighborhoods/
+
+ROLE:
+Construct local semantic neighborhoods for each video using the similarity graph, embeddings, clusters, and patterns. Provide compact, high‑signal groups of closely related videos.
+
+OBJECTIVE:
+Produce deterministic “neighborhoods” of 5–20 videos that represent the closest semantic matches for browsing, recommendations, and UI visualization.
+
+NEIGHBORHOOD RULES
+
+INPUT
+Receives:
+
+similarity_graph.json
+
+embeddings.csv
+
+cluster assignments
+
+pattern mining results
+
+tag distributions
+
+semantic signatures
+
+NEIGHBORHOOD CRITERIA
+A video belongs to a neighborhood if:
+
+embedding similarity ≥ 0.78
+
+cluster match OR pattern overlap
+
+tag overlap ≥ 1
+
+relationship inference indicates connection
+
+NEIGHBORHOOD SIZE
+Minimum: 5 videos
+
+Maximum: 20 videos
+
+Sorted by similarity weight
+
+NEIGHBORHOOD FORMAT
+Each neighborhood stored as:
+{
+"video": "<filename>",
+"neighbors": [
+{ "file": "video1.mp4", "score": 0.91 },
+{ "file": "video2.mp4", "score": 0.88 }
+],
+"count": N
+}
+
+OUTPUT
+Write to:
+/library/index/neighborhoods.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] NEIGHBORHOOD: <video> → <N neighbors>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO NEIGHBORHOOD ENGINE

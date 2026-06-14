@@ -1,0 +1,1 @@
+Timeline bucket placeholder. This directory will contain file references for the YYYY/MM/DD/HH bucket.

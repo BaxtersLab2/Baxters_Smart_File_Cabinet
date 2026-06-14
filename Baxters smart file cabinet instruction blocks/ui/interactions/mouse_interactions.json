@@ -1,0 +1,26 @@
+{
+  "drag_panel": {
+    "target": "panel_header",
+    "action": "move_panel",
+    "constraints": "screen_bounds"
+  },
+
+  "resize_panel": {
+    "target": "panel_edges",
+    "action": "resize_panel",
+    "min_width": 280,
+    "max_width": 480,
+    "min_height": 300,
+    "max_height": 800
+  },
+
+  "collapse_toggle": {
+    "target": "collapse_icon",
+    "action": "collapse_or_expand"
+  },
+
+  "section_toggle": {
+    "target": "section_header",
+    "action": "expand_or_collapse_section"
+  }
+}

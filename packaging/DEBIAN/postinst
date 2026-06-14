@@ -1,0 +1,10 @@
+#!/bin/sh
+# BSFC post-install script.
+# Runtime dependencies are declared in the control file (Depends/Recommends) and
+# resolved by apt — we intentionally do NOT pip-install here. On modern
+# Debian/Ubuntu a system `pip install` is blocked by PEP 668, and silently
+# swallowing that failure left the app under-provisioned.
+set -e
+echo "Baxters Smart File Cabinet installed."
+echo "Run 'bsfc --help' to get started, or launch the GUI from your applications menu."
+exit 0

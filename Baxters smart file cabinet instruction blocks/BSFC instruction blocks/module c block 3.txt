@@ -1,0 +1,120 @@
+================================================================================
+BLOCK C-3 — LOGGING ENGINE & SYSTEM STATE
+Module C: Core / Shared
+================================================================================
+
+BLOCK ID:       C-3
+MODULE:         C — Core / Shared
+CRATE:          bsfc
+DEPENDS ON:     C-2
+BUILD ORDER:    6 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the logging engine (writes to actions.log, errors.log, audit.log)
+and the system state reader/writer (reads/writes system_state.txt and
+schedule_rules.txt). These are used by every downstream module.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/logger.py
+Role: Centralized logging engine per logging_rules.txt spec.
+
+  Class: BSFCLogger
+    Constructor: BSFCLogger(config: BSFCConfig)
+      Opens/creates the three log files.
+
+    Methods:
+      log_action(subsystem: str, action: str, file: str, details: str = "")
+        Appends to actions.log.
+        Format: [YYYY-MM-DD HH:MM:SS] [subsystem] [action] [file] [details]
+
+      log_error(subsystem: str, description: str)
+        Appends to errors.log.
+        Format: [YYYY-MM-DD HH:MM:SS] [subsystem] ERROR: [description]
+
+      log_audit(event: str, details: str = "")
+        Appends to audit.log.
+        Format: [YYYY-MM-DD HH:MM:SS] [event] [details]
+
+    Internal:
+      _write(log_path: Path, line: str)
+        Appends line to file. If file exceeds LOG_MAX_BYTES (10 MB),
+        rotates: renames current to <name>_archive_<timestamp>.log,
+        creates fresh file, continues writing.
+
+    Thread safety:
+      All write methods must use a threading.Lock per log file.
+      The GUI runs on a separate thread from the orchestrator.
+
+FILE: src/bsfc/state.py
+Role: Read/write system_state.txt and schedule_rules.txt.
+
+  Class: SystemState
+    Purpose: Represents the current system state. Immutable snapshot.
+
+    Fields:
+      state: str            — "ON", "OFF", or "PAUSED"
+      last_changed: str     — ISO timestamp
+      schedule_enabled: bool
+      next_scheduled_run: str  — ISO timestamp or "none"
+      manual_run_requested: bool  — defaults to False
+
+    Class method: load(config: BSFCConfig) -> SystemState
+      Parses system_state.txt (key = value format, one per line).
+      Returns SystemState instance.
+      Raises StateError if file is unreadable or corrupt.
+
+    Class method: save(state: SystemState, config: BSFCConfig) -> None
+      Writes all fields back to system_state.txt in key = value format.
+      Updates last_changed to current timestamp.
+
+  Class: ScheduleRules
+    Purpose: Represents scheduling configuration. Immutable snapshot.
+
+    Fields:
+      schedule_mode: str     — "daily", "weekly", "interval", or "none"
+      schedule_time: str     — "HH:MM" (24-hour)
+      schedule_day: str      — "Monday" through "Sunday" (only for weekly)
+      schedule_interval_hours: int  — 1-24 (only for interval)
+      schedule_enabled: bool
+
+    Class method: load(config: BSFCConfig) -> ScheduleRules
+      Parses schedule_rules.txt. Returns ScheduleRules instance.
+
+    Class method: save(rules: ScheduleRules, config: BSFCConfig) -> None
+      Writes all fields back to schedule_rules.txt.
+
+--------------------------------------------------------------------------------
+DATA FLOW
+--------------------------------------------------------------------------------
+  Every subsystem (intake, loaders, duplicates, junk, library, timeline)
+  receives a BSFCLogger instance and calls log_action() / log_error().
+  The UI reads/writes SystemState and ScheduleRules through the state module.
+  The orchestrator checks SystemState.state before running.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- BSFCLogger.log_action() writes correctly formatted line to actions.log.
+- BSFCLogger.log_error() writes correctly formatted line to errors.log.
+- BSFCLogger.log_audit() writes correctly formatted line to audit.log.
+- Log rotation triggers when file exceeds 10 MB (use a small test threshold).
+- SystemState.load() correctly parses system_state.txt.
+- SystemState.save() writes and re-loads identically.
+- ScheduleRules.load() and .save() round-trip correctly.
+- StateError raised on corrupt state file.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] BSFCLogger writes to all three log files with correct format.
+[ ] Log rotation works at the size threshold.
+[ ] SystemState and ScheduleRules load/save round-trip cleanly.
+[ ] All tests in test_config.py pass.
+[ ] make lint passes.
+
+================================================================================

@@ -1,0 +1,11 @@
+{
+  "run_now_spinner": {
+    "type": "spinner",
+    "size": 18,
+    "color": "accent"
+  },
+  "loading_panel": {
+    "type": "pulse",
+    "duration_ms": 800
+  }
+}

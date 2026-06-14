@@ -1,0 +1,215 @@
+================================================================================
+AGENT IMPLEMENTATION PROMPT — BAXTERS SMART FILE CABINET v1.0
+================================================================================
+
+You are an expert Python implementation agent. Your task is to implement
+Baxters Smart File Cabinet (BSFC) v1.0 by executing the 27 module blocks
+in strict build order.
+
+================================================================================
+PROJECT IDENTITY
+================================================================================
+- Name: Baxters Smart File Cabinet (BSFC)
+- Version: 1.0.0
+- Language: Python 3.11+
+- UI Framework: PyQt6
+- License: Proprietary
+- Author: Baxter
+
+================================================================================
+DIRECTORY MAP — READ THIS FIRST
+================================================================================
+
+INSTRUCTION BLOCKS (read from here — the 27 module block files):
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/BSFC instruction blocks/
+
+SPECIFICATION FILES (reference as needed):
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/0_system/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/1_intake/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/2_loaders/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/2_renaming/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/3_metadata/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/4_duplicate_resolver/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/5_junk_filter/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/6_library_scope/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/7_timeline/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/8_logs/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/ui/
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/workflow_map/
+
+BUILD OUTPUT (write ALL generated code here — this folder is empty, it is yours):
+  /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/
+
+  Source code:  /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/src/bsfc/
+  Tests:        /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/tests/
+  Makefile:     /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/Makefile
+  pyproject:    /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/pyproject.toml
+  Packaging:    /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/packaging/
+
+These spec files contain the ground truth for behavior — read them as needed.
+
+================================================================================
+EXECUTION RULES
+================================================================================
+
+1.  READ each block file completely before implementing it.
+2.  Implement blocks in STRICT BUILD ORDER (1 through 27). Do not reorder.
+3.  Do NOT skip blocks.
+4.  After implementing each block, run `make lint` (once Makefile exists from B-1).
+5.  After implementing each block, run the tests specified in that block.
+6.  Do NOT proceed to the next block until the current block passes all its tests.
+7.  If a block says "MODIFY" a file, edit the existing file — never recreate it.
+8.  If a block says "CREATE" a file, create it fresh.
+9.  All source code goes under:
+      /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/src/bsfc/
+10. All tests go under:
+      /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/tests/
+11. Use pathlib.Path everywhere — never os.path.
+12. Use type hints on all function signatures.
+13. Follow ruff default rules for linting and formatting.
+14. All file paths containing spaces MUST be quoted in shell commands and Makefile.
+
+================================================================================
+BUILD ORDER — ALL 27 BLOCKS
+================================================================================
+
+  BUILD
+  ORDER  BLOCK   TITLE
+  ─────  ──────  ─────────────────────────────────────────────────────────────
+    1     A-1     Project Scope & Identity
+    2     A-2     Directory Tree & File Layout
+    3     B-1     pyproject.toml, Requirements, Makefile
+    4     C-1     Error Types & Constants
+    5     C-2     Configuration & Paths (BSFCConfig)
+    6     C-3     Logging Engine (BSFCLogger) & System State
+    7     D-1     Intake Blaster
+    8     D-2     Base Loader Interface
+    9     D-3     Image Loader
+   10     D-4     Audio Loader
+   11     D-5     Video Loader
+   12     D-6     Document Loader
+   13     E-1     Metadata Normalizer
+   14     E-2     Duplicate Resolver
+   15     E-3     Junk Filter
+   16     E-4     Library Organizer
+   17     F-1     Timeline Engine
+   18     F-2     Search Engine (Tag Match)
+   19     G-1     ComfyUI REST Client
+   20     G-2     ComfyUI Enhancement Hooks
+   21     H-1     Orchestrator (Pipeline Runner)
+   22     H-2     Main Entry Point
+   23     I-1     UI Panel: Core Window
+   24     I-2     UI Panel: Sections & State Bindings
+   25     I-3     UI Panel: Settings & Accessibility
+   26     J-1     Tests (Full Suite)
+   27     J-2     Linux Packaging (.deb)
+
+Block files are named:  module [letter] block [number].txt
+Example:  module a block 1.txt,  module g block 2.txt
+
+All block files are located in:
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/BSFC instruction blocks/
+
+================================================================================
+IMPLEMENTATION WORKFLOW PER BLOCK
+================================================================================
+
+For each block (1 through 27):
+
+  STEP 1: Read the block file from:
+          /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/BSFC instruction blocks/module X block N.txt
+
+  STEP 2: Read any referenced spec files from the numbered directories under:
+          /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/
+
+  STEP 3: Create or modify the files listed in the block inside the BUILD OUTPUT folder:
+          /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/
+          Follow the class/method signatures exactly as specified.
+          Fill in the implementation logic based on the PURPOSE and
+          DESIGN DECISIONS sections.
+
+  STEP 4: Run `make lint` (after block B-1 creates the Makefile).
+          Fix any lint errors before proceeding.
+
+  STEP 5: Run the tests listed in the block's UNIT TESTS section.
+          For blocks before J-1, write inline test functions or a
+          minimal test file. For J-1 and after, use the full test suite.
+
+  STEP 6: Verify ALL items in "BLOCK COMPLETE WHEN" are satisfied.
+
+  STEP 7: Move to the next block.
+
+================================================================================
+CRITICAL CONSTRAINTS
+================================================================================
+
+1. NO DATABASE — File-based state only. system_state.txt, schedule_rules.txt,
+   CSV spreadsheet index, JSON metadata files. No SQLite, no Redis.
+
+2. NO ML MODELS — v1.0 does not use X3D-S, MobileNet-V2, or Qwen2-VL.
+   Those are deferred to v2.0. ComfyUI provides optional AI tagging.
+
+3. COMFYUI IS OPTIONAL — Every feature must work without ComfyUI.
+   When ComfyUI is unavailable, skip enhancement. No errors.
+
+4. UI MUST NEVER ACTIVATE WORKFLOW — The UI only reads/writes state files.
+   The daemon (main loop in H-2) reads those files and runs the pipeline.
+
+5. PATHS WITH SPACES — All Makefile paths and shell scripts must be quoted.
+   Use MAKEFILE_DIR pattern from J-2. Never $(shell pwd).
+
+6. LAUNCHER MUST USE /usr/bin/python3 — Not `python3`, not `python`.
+   Set PYTHONPATH explicitly in the launcher script.
+
+7. CROSS-PLATFORM PATHS — Use pathlib.Path everywhere. expanduser() for ~.
+
+8. GRACEFUL DEGRADATION — If ffprobe is not installed, video/audio loaders
+   return partial metadata (no duration/codec). No crash.
+
+================================================================================
+DEPENDENCY SUMMARY
+================================================================================
+
+  Core:
+    Python >= 3.11
+    Pillow >= 10.0
+    PyQt6 >= 6.5
+    requests >= 2.28
+
+  Dev:
+    pytest >= 7.0
+    pytest-qt >= 4.2
+    pytest-cov >= 4.0
+    ruff >= 0.1.0
+
+  System (optional):
+    ffprobe / ffmpeg — for audio/video metadata
+    ComfyUI server — for AI tagging enhancement
+    dpkg-deb — for .deb packaging
+
+================================================================================
+SUCCESS CRITERIA
+================================================================================
+
+Implementation is complete when ALL of these pass:
+  [ ] All 27 blocks implemented with code in the BUILD OUTPUT folder:
+        /home/baxter/Desktop/workspace/baxters smart file cabinet winlin multi/
+  [ ] `make test`     — 0 failures (UI tests excluded in headless mode).
+  [ ] `make lint`     — 0 errors.
+  [ ] `make test-cov` — >= 80% coverage on non-UI code.
+  [ ] `make deb`      — produces bsfc_1.0.0_all.deb.
+  [ ] sudo dpkg -i bsfc_1.0.0_all.deb installs cleanly.
+  [ ] `bsfc --version` prints "BSFC v1.0.0".
+  [ ] `bsfc --once --source /tmp/test_intake` runs without error.
+  [ ] The floating PyQt6 UI panel launches (if display is available).
+  [ ] sudo dpkg -r bsfc uninstalls cleanly.
+
+================================================================================
+BEGIN — START WITH BLOCK A-1
+================================================================================
+
+Read this file first:
+  /home/baxter/Desktop/workspace/Baxters smart file cabinet instruction blocks/BSFC instruction blocks/module a block 1.txt
+
+Then proceed through blocks in order. Do not stop until all 27 are complete
+and all success criteria are satisfied.

@@ -1,0 +1,114 @@
+================================================================================
+BLOCK E-3 — JUNK FILTER
+Module E: Processing Pipeline
+================================================================================
+
+BLOCK ID:       E-3
+MODULE:         E — Processing Pipeline
+CRATE:          bsfc
+DEPENDS ON:     E-2
+BUILD ORDER:    15 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the 7-rule junk classification engine per junk_rules.txt. Scans files
+and identifies junk candidates. Junk files are moved to quarantine — NEVER
+deleted. A quarantine manifest is maintained for reversibility.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/junk_filter.py
+Role: Identify and quarantine junk files.
+
+  Class: JunkFilter
+    Constructor: JunkFilter(config: BSFCConfig, logger: BSFCLogger)
+
+    Method: is_junk(file_path: Path, loader_result: dict | None = None) -> tuple[bool, str]
+      Tests the 7 rules in order. Returns (True, rule_name) on first match,
+      or (False, "") if the file is clean.
+
+      Rule 1 — ZERO-BYTE FILES:
+        file_path.stat().st_size == 0
+
+      Rule 2 — TEMPORARY FILES:
+        Extension in JUNK_EXTENSIONS (.tmp, .temp, .cache, .partial, .download)
+        OR filename ends with "~"
+        OR filename starts with "._"
+
+      Rule 3 — BROKEN DOWNLOADS:
+        Extension in {".crdownload", ".part", ".download"}
+        Note: overlap with Rule 2 is intentional (defense in depth).
+
+      Rule 4 — CORRUPTED MEDIA:
+        loader_result is not None AND loader_result contains an error flag.
+        i.e., loader tried and failed to read the file.
+        Check for key "loader_error" in loader_result.
+
+      Rule 5 — ORPHANED METADATA:
+        file_path has ".json" extension AND the corresponding media file
+        (same stem minus "_metadata") does not exist.
+
+      Rule 6 — DUPLICATE THUMBNAILS:
+        Filename (lowercased) contains any of JUNK_THUMBNAIL_KEYWORDS
+        AND file size < JUNK_THUMBNAIL_MAX_BYTES (50 KB).
+
+      Rule 7 — SYSTEM NOISE:
+        Filename in JUNK_FILENAMES (Desktop.ini, Thumbs.db, .DS_Store, Icon\r).
+
+    Method: quarantine(file_path: Path, rule: str) -> Path
+      Moves file to config.junk_quarantine.
+      Preserves original filename. If conflict, appends _v2, _v3, etc.
+      Appends entry to quarantine manifest:
+        config.junk_quarantine / "manifest.txt"
+        Format: [timestamp] [original_path] [rule] [quarantine_path]
+      Logs: log_action("junk_filter", "quarantine", str(file_path), rule)
+      Returns the quarantine path.
+      Raises QuarantineError on failure.
+
+    Method: filter_batch(file_paths: list[Path],
+                         loader_results: dict[str, dict] = None) -> dict
+      Scans all files, quarantines junk, returns summary:
+        {
+          "total_scanned": int,
+          "junk_found": int,
+          "quarantined": [ { "file": str, "rule": str, "quarantine_path": str } ],
+          "clean": [ str, ... ]
+        }
+      loader_results is an optional dict mapping file_path_str -> loader result dict.
+
+--------------------------------------------------------------------------------
+SAFETY & SECURITY NOTES
+--------------------------------------------------------------------------------
+- NEVER delete files. Only move to quarantine.
+- Quarantine manifest must be append-only.
+- All actions logged.
+- Manifest enables full reversal.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- is_junk() returns True for a 0-byte file (rule 1).
+- is_junk() returns True for "temp.tmp" (rule 2).
+- is_junk() returns True for "file.crdownload" (rule 3).
+- is_junk() returns True when loader_result has "loader_error" key (rule 4).
+- is_junk() returns True for orphaned "_metadata.json" with no matching file (rule 5).
+- is_junk() returns True for "thumb_001.jpg" at 10KB (rule 6).
+- is_junk() returns True for "Thumbs.db" (rule 7).
+- is_junk() returns False for a valid .mp4 file.
+- quarantine() moves file and writes manifest entry.
+- filter_batch() correctly separates junk from clean.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] All 7 junk rules implemented and tested.
+[ ] Quarantine moves files, preserves names, writes manifest.
+[ ] filter_batch() returns correct summary.
+[ ] No files are ever deleted.
+[ ] All tests in test_junk.py pass.
+[ ] make lint passes.
+
+================================================================================

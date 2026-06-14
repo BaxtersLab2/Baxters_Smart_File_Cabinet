@@ -1,0 +1,70 @@
+METADATA NORMALIZATION RULES
+
+INPUT
+Receives:
+
+raw video metadata (duration, fps, codec, resolution)
+
+keyframe metadata
+
+temporal fusion metadata
+
+tag list
+
+description
+
+NORMALIZATION SCHEMA
+All metadata must be normalized into:
+
+{
+"duration_seconds": number,
+"fps": number,
+"resolution": { "width": number, "height": number },
+"codec": string,
+"keyframe_count": number,
+"objects": [string],
+"scenes": [string],
+"actions": [string],
+"tags": [string],
+"description": string,
+"embedding_signature": string,
+"confidence": { "objects": number, "scenes": number, "actions": number }
+}
+
+SANITIZATION
+
+Remove null values
+
+Remove duplicates
+
+Remove low‑confidence items (<0.15)
+
+Convert all strings to lowercase
+
+Strip whitespace and punctuation
+
+EMBEDDING SIGNATURE
+
+Compute SHA‑1 hash of embedding centroid
+
+Store as embedding_signature
+
+Used for duplicate detection and clustering
+
+OUTPUT
+Write normalized metadata to:
+/2_renaming/tmp/<videoID>/normalized_metadata.json
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] METADATA NORMALIZED: <video>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Never overwrite original metadata
+
+Fully reversible

@@ -1,0 +1,208 @@
+================================================================================
+BLOCK J-2 — LINUX PACKAGING (.DEB)
+Module J: Quality & Packaging
+================================================================================
+
+BLOCK ID:       J-2
+MODULE:         J — Quality & Packaging
+CRATE:          bsfc
+DEPENDS ON:     B-1, A-2, J-1
+BUILD ORDER:    27 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Package Baxters Smart File Cabinet as a .deb for Debian/Ubuntu Linux. Follows
+the same proven pattern used for Baxters Power Goo Linux (BPG), adapted for
+BSFC's structure.
+
+The .deb installs:
+  - Python source under /usr/lib/bsfc/
+  - Launcher script at /usr/bin/bsfc
+  - .desktop file for app menu
+  - Icons in hicolor theme
+  - Default config in /etc/bsfc/
+  - Man page (minimal)
+
+After `sudo dpkg -i bsfc_1.0.0_all.deb`, the user can run `bsfc` from
+terminal or find "Smart File Cabinet" in their application menu.
+
+--------------------------------------------------------------------------------
+LESSONS LEARNED FROM BPG
+--------------------------------------------------------------------------------
+1. NEVER use $(shell pwd) in Makefile when path contains spaces.
+   Use MAKEFILE_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+2. Launcher must use /usr/bin/python3 explicitly — never rely on `python3`
+   which may resolve to a .venv.
+3. Launcher must set PYTHONPATH to /usr/lib/bsfc/src:/usr/lib/python3/dist-packages
+   so both the app modules and system PyQt6 are found.
+4. All paths in Makefile and scripts must be quoted: "$(DESTDIR)/usr/lib/bsfc/"
+5. Test the .deb install/uninstall cycle in a clean directory.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: Makefile
+Role: Build, test, package, install, clean targets.
+
+  Variables:
+    MAKEFILE_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+    APP_NAME := bsfc
+    VERSION := 1.0.0
+    DESTDIR ?=
+    PREFIX := /usr
+    DEB_NAME := $(APP_NAME)_$(VERSION)_all.deb
+
+  Targets:
+    .PHONY: all test lint deb install uninstall clean
+
+    all: test lint
+
+    test:
+        cd "$(MAKEFILE_DIR)" && python3 -m pytest tests/ -v -m "not ui"
+
+    test-all:
+        cd "$(MAKEFILE_DIR)" && python3 -m pytest tests/ -v
+
+    test-cov:
+        cd "$(MAKEFILE_DIR)" && python3 -m pytest tests/ --cov=src/bsfc --cov-report=term -m "not ui"
+
+    lint:
+        cd "$(MAKEFILE_DIR)" && python3 -m ruff check src/ tests/
+        cd "$(MAKEFILE_DIR)" && python3 -m ruff format --check src/ tests/
+
+    deb: test lint
+        # Create staging directory
+        mkdir -p "$(MAKEFILE_DIR)/deb_build/DEBIAN"
+        mkdir -p "$(MAKEFILE_DIR)/deb_build/usr/lib/$(APP_NAME)/src"
+        mkdir -p "$(MAKEFILE_DIR)/deb_build/usr/bin"
+        mkdir -p "$(MAKEFILE_DIR)/deb_build/usr/share/applications"
+        mkdir -p "$(MAKEFILE_DIR)/deb_build/usr/share/icons/hicolor/256x256/apps"
+        mkdir -p "$(MAKEFILE_DIR)/deb_build/usr/share/icons/hicolor/48x48/apps"
+        mkdir -p "$(MAKEFILE_DIR)/deb_build/etc/$(APP_NAME)"
+        # Copy source
+        cp -r "$(MAKEFILE_DIR)/src/bsfc" "$(MAKEFILE_DIR)/deb_build/usr/lib/$(APP_NAME)/src/"
+        # Copy launcher
+        cp "$(MAKEFILE_DIR)/packaging/bsfc" "$(MAKEFILE_DIR)/deb_build/usr/bin/$(APP_NAME)"
+        chmod 755 "$(MAKEFILE_DIR)/deb_build/usr/bin/$(APP_NAME)"
+        # Copy desktop file
+        cp "$(MAKEFILE_DIR)/packaging/bsfc.desktop" "$(MAKEFILE_DIR)/deb_build/usr/share/applications/"
+        # Copy icons
+        cp "$(MAKEFILE_DIR)/packaging/icons/bsfc-256.png" "$(MAKEFILE_DIR)/deb_build/usr/share/icons/hicolor/256x256/apps/bsfc.png"
+        cp "$(MAKEFILE_DIR)/packaging/icons/bsfc-48.png" "$(MAKEFILE_DIR)/deb_build/usr/share/icons/hicolor/48x48/apps/bsfc.png"
+        # Copy default config
+        cp "$(MAKEFILE_DIR)/packaging/bsfc_config_default.json" "$(MAKEFILE_DIR)/deb_build/etc/$(APP_NAME)/bsfc_config.json"
+        # Copy control file
+        cp "$(MAKEFILE_DIR)/packaging/DEBIAN/control" "$(MAKEFILE_DIR)/deb_build/DEBIAN/control"
+        # Build .deb
+        dpkg-deb --build "$(MAKEFILE_DIR)/deb_build" "$(MAKEFILE_DIR)/$(DEB_NAME)"
+        @echo "Built: $(DEB_NAME)"
+
+    install:
+        sudo dpkg -i "$(MAKEFILE_DIR)/$(DEB_NAME)"
+
+    uninstall:
+        sudo dpkg -r $(APP_NAME)
+
+    clean:
+        rm -rf "$(MAKEFILE_DIR)/deb_build"
+        rm -f "$(MAKEFILE_DIR)/$(DEB_NAME)"
+
+FILE: packaging/DEBIAN/control
+Role: Debian package metadata.
+
+  Package: bsfc
+  Version: 1.0.0
+  Section: utils
+  Priority: optional
+  Architecture: all
+  Depends: python3 (>= 3.11), python3-pyqt6, python3-pil, python3-requests
+  Maintainer: Baxter
+  Description: Baxters Smart File Cabinet
+   Automated file organization, metadata extraction, deduplication,
+   and timeline management with optional ComfyUI AI enhancement.
+
+FILE: packaging/bsfc
+Role: Launcher script (installed to /usr/bin/bsfc).
+
+  #!/bin/bash
+  export PYTHONPATH="/usr/lib/bsfc/src:/usr/lib/python3/dist-packages:${PYTHONPATH}"
+  exec /usr/bin/python3 -m bsfc "$@"
+
+FILE: packaging/bsfc.desktop
+Role: Desktop entry for app menu.
+
+  [Desktop Entry]
+  Name=Smart File Cabinet
+  Comment=Automated file organization by Baxter
+  Exec=/usr/bin/bsfc
+  Icon=bsfc
+  Terminal=false
+  Type=Application
+  Categories=Utility;FileTools;
+  Keywords=file;organize;metadata;cabinet;
+
+FILE: packaging/bsfc_config_default.json
+Role: Default configuration installed to /etc/bsfc/.
+
+  {
+    "watched_dir": "~/Desktop/Intake",
+    "library_root": "~/Documents/BSFC Library",
+    "quarantine_dir": "~/Documents/BSFC Library/quarantine",
+    "logs_dir": "~/.local/share/bsfc/logs",
+    "poll_interval_seconds": 30,
+    "comfyui_host": "localhost",
+    "comfyui_port": 8188,
+    "comfyui_timeout_seconds": 30
+  }
+
+FILE: packaging/icons/bsfc-256.png
+FILE: packaging/icons/bsfc-48.png
+Role: App icons. Create simple placeholder icons (colored square with "BSFC"
+text) using Pillow. Replace with proper icon later.
+
+--------------------------------------------------------------------------------
+INSTALL VERIFICATION CHECKLIST
+--------------------------------------------------------------------------------
+After `sudo dpkg -i bsfc_1.0.0_all.deb`:
+  [ ] /usr/bin/bsfc exists and is executable
+  [ ] Running `bsfc --version` prints "BSFC v1.0.0"
+  [ ] Running `bsfc --once --source /tmp/test_intake` processes files
+  [ ] "Smart File Cabinet" appears in application menu
+  [ ] /etc/bsfc/bsfc_config.json exists with defaults
+  [ ] `sudo dpkg -r bsfc` cleanly removes all installed files
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Architecture: all (pure Python, no compiled code).
+- Depends on system python3-pyqt6 (not pip install — avoids venv issues).
+- Launcher explicitly uses /usr/bin/python3 (lesson from BPG).
+- Default config in /etc/bsfc/ — user config in ~/.config/bsfc/ overrides.
+- No postinst/prerm scripts in v1.0 — simple file copy only.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- Makefile `test` target runs without error.
+- Makefile `lint` target runs without error.
+- Makefile `deb` target produces a .deb file.
+- Launcher script is syntactically valid bash.
+- .desktop file validates (desktop-file-validate if available).
+- control file has all required fields.
+- Default config is valid JSON.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] Makefile has all targets: test, lint, deb, install, uninstall, clean.
+[ ] .deb builds successfully on Debian/Ubuntu.
+[ ] .deb installs and `bsfc --version` works.
+[ ] .deb uninstalls cleanly.
+[ ] All paths use quotes (space-safe).
+[ ] Launcher uses /usr/bin/python3 and sets PYTHONPATH correctly.
+[ ] All tests pass.
+[ ] make lint passes.
+
+================================================================================

@@ -1,0 +1,7 @@
+IMAGE LOADER SPEC
+
+Loader Type: Image
+Input: Image file path
+Process: Extract tags using ComfyUI image tagging workflow
+Output: JSON metadata conforming to image.json schema
+Output Location: /2_loaders/output/image/

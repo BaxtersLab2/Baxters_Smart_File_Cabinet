@@ -1,0 +1,26 @@
+FILE CLASSIFIER RULES
+
+File Type Classification Rules:
+
+Audio Files:
+- Extensions: wav, mp3, flac, aac, ogg, m4a
+- Route to: audio_loader
+
+Image Files:
+- Extensions: jpg, jpeg, png, gif, bmp, tiff, webp, svg
+- Route to: image_loader
+
+Video Files:
+- Extensions: mp4, avi, mkv, mov, wmv, flv, webm
+- Route to: video_loader
+
+Document Files:
+- Extensions: txt, pdf, doc, docx, rtf, odt, md
+- Route to: document_loader
+
+Code Files:
+- Extensions: py, js, java, cpp, c, html, css, php, rb, go, rs, ts
+- Route to: document_loader (for now, as code metadata)
+
+Other Files:
+- Route to: junk_filter for evaluation

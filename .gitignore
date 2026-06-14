@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Build artifacts
+/deb_build/
+/output/
+*.deb
+
+# Runtime working data (auto-created by the app via config.ensure_directories();
+# not source — anchored to repo root so the docs dirs of the same name under
+# "Baxters smart file cabinet instruction blocks/" are NOT ignored).
+/0_system/
+/1_intake/
+/2_loaders/
+/3_metadata/
+/4_duplicate_resolver/
+/5_junk_filter/
+/6_library_scope/
+/7_timeline/
+/8_logs/
+
+# OS noise
+.DS_Store
+Thumbs.db

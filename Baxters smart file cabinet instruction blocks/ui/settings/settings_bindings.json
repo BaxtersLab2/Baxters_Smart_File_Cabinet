@@ -1,0 +1,58 @@
+{
+  "theme_selector": {
+    "writes": "user_preferences.json",
+    "key": "theme"
+  },
+
+  "accent_color_picker": {
+    "writes": "user_preferences.json",
+    "key": "accent_override"
+  },
+
+  "font_scale_slider": {
+    "writes": "user_preferences.json",
+    "key": "font_scale"
+  },
+
+  "toggle_high_contrast": {
+    "writes": "accessibility_modes.json",
+    "key": "high_contrast"
+  },
+
+  "toggle_large_text": {
+    "writes": "accessibility_modes.json",
+    "key": "large_text"
+  },
+
+  "toggle_reduced_motion": {
+    "writes": "accessibility_modes.json",
+    "key": "reduced_motion"
+  },
+
+  "toggle_screen_reader_labels": {
+    "writes": "accessibility_modes.json",
+    "key": "screen_reader_labels"
+  },
+
+  "toggle_always_on_top": {
+    "writes": "user_preferences.json",
+    "key": "always_on_top"
+  },
+
+  "toggle_animations": {
+    "writes": "user_preferences.json",
+    "key": "animations_enabled"
+  },
+
+  "reset_layout_button": {
+    "action": "reset_panel_geometry"
+  },
+
+  "clear_ui_state_button": {
+    "action": "clear_ui_state"
+  },
+
+  "clear_preferences_button": {
+    "action": "clear_user_preferences"
+  }
+}

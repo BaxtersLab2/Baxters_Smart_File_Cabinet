@@ -1,0 +1,64 @@
+================================================================================
+BLOCK A-1 — PROJECT SCOPE & IDENTITY
+Module A: Scope & Folder Tree
+================================================================================
+
+BLOCK ID:       A-1
+MODULE:         A — Scope & Folder Tree
+CRATE:          baxters-smart-file-cabinet (Python package)
+DEPENDS ON:     None
+BUILD ORDER:    1 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Define what Baxters Smart File Cabinet (BSFC) is, what it does, and what it
+does NOT do. Establish the canonical project identity, version, and boundaries.
+No code is written in this block — it is pure orientation for the implementing
+agent.
+
+BSFC is a deterministic, local-only, fully-reversible file management system.
+It ingests files (audio, image, video, document, code), extracts metadata,
+detects duplicates, filters junk, organizes into a semantic library structure,
+and provides tag-based search. For video files, an extended processing pipeline
+performs keyframe extraction, tagging, and content analysis.
+
+The system is file-based — no database. All state is stored in plain text
+files, JSON files, and a spreadsheet index (CSV). All operations are reversible.
+Files are never deleted — only moved to quarantine folders.
+
+v1.0 SCOPE:
+  - 8-stage core pipeline (intake → loaders → metadata → duplicates → junk →
+    library → timeline → logging)
+  - 4 media loaders with baseline stdlib/ffprobe extraction
+  - Optional ComfyUI integration for enhanced tagging (graceful degradation
+    when server is unavailable)
+  - Tag-match search (tier 1 only; embedding search deferred to v2.0)
+  - PyQt6 floating control panel
+  - Cross-platform from day one (pathlib throughout, no win32 APIs)
+
+OUT OF SCOPE for v1.0:
+  - ML model loading (X3D-S, MobileNet-V2, Qwen2-VL) — deferred to v2.0
+  - Embedding similarity search (cosine ≥ 0.75) — deferred to v2.0
+  - 25+ advanced video subsystems (clustering, storyboards, highlights,
+    scene classification, semantic chaptering, etc.) — deferred to v2.0
+  - ComfyUI workflow authoring — assumes workflows already exist on server
+
+--------------------------------------------------------------------------------
+TEMPLATE VARIABLES
+--------------------------------------------------------------------------------
+  AppName:        Baxters Smart File Cabinet
+  app-name:       baxters-smart-file-cabinet
+  pkg_module:     bsfc
+  version:        1.0.0
+  description:    Deterministic local file management system
+  python-min:     3.11
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] Agent has read and understood this block.
+[ ] Agent can state the v1.0 scope boundaries without ambiguity.
+[ ] No code written — orientation only.
+
+================================================================================

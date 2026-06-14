@@ -1,0 +1,17 @@
+{
+  "recreate_missing_state_file": {
+    "action": "write_default_system_state"
+  },
+
+  "recreate_missing_schedule_file": {
+    "action": "write_default_schedule_rules"
+  },
+
+  "reset_ui_files": {
+    "action": "restore_default_ui_config"
+  },
+
+  "clear_error_log": {
+    "action": "truncate_error_log"
+  }
+}

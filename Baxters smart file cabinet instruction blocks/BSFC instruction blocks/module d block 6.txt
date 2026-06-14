@@ -1,0 +1,88 @@
+================================================================================
+BLOCK D-6 — DOCUMENT LOADER
+Module D: Intake & Loaders
+================================================================================
+
+BLOCK ID:       D-6
+MODULE:         D — Intake & Loaders
+CRATE:          bsfc
+DEPENDS ON:     D-2
+BUILD ORDER:    12 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the document loader. Handles .txt, .pdf, .doc, .docx, .rtf, .odt,
+.md, and code files (.py, .js, etc. — routed here by intake).
+
+Baseline extraction:
+  - Plain text files (.txt, .md, code files): read directly
+  - PDF: attempt extraction via subprocess (pdftotext) or return empty
+  - Other formats (.doc, .docx, .rtf, .odt): return minimal metadata
+    (v1.0 does not include python-docx or other format libraries)
+
+Output must conform to document.json schema:
+  file_name, file_path, title, summary, keywords, language, tags,
+  loader_version, timestamp
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/loaders/document_loader.py
+Role: Document/code metadata extraction.
+
+  Class: DocumentLoader(BaseLoader)
+
+    Properties:
+      loader_type → "document"
+      output_dir  → config.loader_output_document
+      schema      → loaded from config.json_schema_dir / "document.json"
+
+    Method: extract_metadata(file_path: Path) -> dict
+      1. Determine extraction strategy by extension:
+         - .txt, .md, code extensions: _extract_text(file_path)
+         - .pdf: _extract_pdf(file_path)
+         - Others: return minimal metadata with title=filename, summary=""
+      2. From extracted text:
+         - title: first non-empty line (truncated to 200 chars)
+         - summary: first 500 chars of text
+         - keywords: extract top 10 most frequent words > 3 chars,
+           excluding common stop words (a, the, is, in, to, of, and, etc.)
+         - language: detect from extension for code files ("python", "javascript",
+           etc.) or "text" for plain text / "pdf" for PDFs
+         - tags: [] (populated by ComfyUI or future enhancement)
+      3. Standard fields: loader_version, timestamp
+
+    Method: _extract_text(file_path: Path) -> str
+      Read file as UTF-8 text with errors='replace'. Return full contents.
+      Limit to first 100,000 chars to prevent memory issues on huge files.
+
+    Method: _extract_pdf(file_path: Path) -> str
+      Try: subprocess.run(["pdftotext", str(file_path), "-"], capture_output=True)
+      If pdftotext not found: return "" and log warning.
+      Return extracted text.
+
+    Method: enhance_with_comfyui(file_path: Path, metadata: dict) -> dict
+      No ComfyUI enhancement for documents in v1.0. Return metadata unchanged.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- extract_metadata() returns correct title/summary for a .txt file.
+- keywords extraction produces reasonable top-10 words.
+- language detection returns "python" for .py files.
+- _extract_pdf() graceful when pdftotext not available.
+- Code files (.py, .js) correctly processed as documents.
+- process() writes JSON to loader_output_document directory.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] DocumentLoader extracts text, title, summary, keywords from text files.
+[ ] PDF extraction works when pdftotext is available, graceful when not.
+[ ] Code files routed here produce valid metadata.
+[ ] Output JSON conforms to document.json schema.
+[ ] All tests pass. make lint passes.
+
+================================================================================

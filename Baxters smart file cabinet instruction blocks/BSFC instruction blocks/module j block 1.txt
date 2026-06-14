@@ -1,0 +1,148 @@
+================================================================================
+BLOCK J-1 — TESTS
+Module J: Quality & Packaging
+================================================================================
+
+BLOCK ID:       J-1
+MODULE:         J — Quality & Packaging
+CRATE:          bsfc
+DEPENDS ON:     ALL previous blocks
+BUILD ORDER:    26 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Define the test suite structure and ensure all tests specified in blocks C-1
+through I-3 are implemented. This block does NOT redefine every test — it
+provides the test file layout, shared fixtures, and the test runner configuration.
+Each prior block already listed its specific tests.
+
+The implementing agent should create all test files and ensure every
+"UNIT TESTS — WHAT TO VERIFY" item from every block has a corresponding test.
+
+--------------------------------------------------------------------------------
+TEST FRAMEWORK & CONFIGURATION
+--------------------------------------------------------------------------------
+- Framework: pytest >= 7.0
+- Mocking: unittest.mock (stdlib)
+- Qt testing: pytest-qt (for UI tests)
+- Coverage: pytest-cov
+- Config in pyproject.toml:
+
+  [tool.pytest.ini_options]
+  testpaths = ["tests"]
+  addopts = "--strict-markers -v"
+  markers = [
+      "unit: Unit tests (default)",
+      "integration: Multi-stage tests",
+      "ui: Tests requiring QApplication",
+      "slow: Tests that may be slow",
+  ]
+
+  [tool.coverage.run]
+  source = ["src/bsfc"]
+  omit = ["src/bsfc/ui/*"]       # UI tests optional
+
+  [tool.coverage.report]
+  fail_under = 80
+
+--------------------------------------------------------------------------------
+FILES TO CREATE
+--------------------------------------------------------------------------------
+
+  tests/
+  ├── __init__.py
+  ├── conftest.py                  # Shared fixtures
+  ├── test_config.py               # C-2: BSFCConfig
+  ├── test_constants.py            # C-1: Error types, constants
+  ├── test_logger.py               # C-3: BSFCLogger, SystemState, ScheduleRules
+  ├── test_intake.py               # D-1: IntakeBlaster
+  ├── test_base_loader.py          # D-2: BaseLoader template method
+  ├── test_image_loader.py         # D-3: ImageLoader
+  ├── test_audio_loader.py         # D-4: AudioLoader
+  ├── test_video_loader.py         # D-5: VideoLoader
+  ├── test_document_loader.py      # D-6: DocumentLoader
+  ├── test_normalizer.py           # E-1: MetadataNormalizer
+  ├── test_duplicate.py            # E-2: DuplicateResolver
+  ├── test_junk_filter.py          # E-3: JunkFilter
+  ├── test_organizer.py            # E-4: LibraryOrganizer
+  ├── test_timeline.py             # F-1: TimelineEngine
+  ├── test_search.py               # F-2: SearchEngine
+  ├── test_comfyui.py              # G-1, G-2: ComfyUI client + hooks
+  ├── test_orchestrator.py         # H-1: Orchestrator pipeline
+  ├── test_main.py                 # H-2: Main entry point, arg parsing
+  ├── test_ui_panel.py             # I-1: Panel window (pytest-qt)
+  ├── test_ui_sections.py          # I-2: Section widgets + bindings
+  ├── test_ui_settings.py          # I-3: Settings drawer + preferences
+  └── fixtures/
+      ├── sample_image.jpg         # 1x1 pixel JPEG for loader tests
+      ├── sample_audio.mp3         # Minimal valid MP3 for audio tests
+      ├── sample_video.mp4         # Minimal valid MP4 for video tests
+      ├── sample_document.pdf      # Minimal 1-page PDF for document tests
+      ├── sample_state.txt         # Example system_state.txt
+      ├── sample_schedule.txt      # Example schedule_rules.txt
+      └── sample_metadata.json     # Example normalized metadata
+
+FILE: tests/conftest.py
+Role: Shared pytest fixtures.
+
+  Fixture: tmp_workspace(tmp_path) -> Path
+    Creates the full BSFC directory tree under tmp_path:
+      0_system/, 1_intake/, 2_loaders/, 3_metadata/, 4_library/,
+      5_quarantine/, 6_recycle/, 7_ui/, 8_logs/
+    Writes default system_state.txt and schedule_rules.txt.
+    Returns tmp_path.
+
+  Fixture: config(tmp_workspace) -> BSFCConfig
+    Returns BSFCConfig pointed at tmp_workspace.
+
+  Fixture: logger(config) -> BSFCLogger
+    Returns BSFCLogger using config.
+
+  Fixture: mock_comfyui_client() -> MagicMock
+    Returns a mocked ComfyUIClient with is_available=False.
+
+  Fixture: sample_image(tmp_path) -> Path
+    Copies fixtures/sample_image.jpg to tmp_path / "test.jpg".
+
+  Fixture: sample_audio(tmp_path) -> Path
+    Copies fixtures/sample_audio.mp3 to tmp_path / "test.mp3".
+
+  (Similar fixtures for video, document)
+
+--------------------------------------------------------------------------------
+TEST STRATEGY
+--------------------------------------------------------------------------------
+1. Unit tests (majority): Each test file tests one module in isolation.
+   All external dependencies (filesystem, ComfyUI, ffprobe) are mocked.
+
+2. Integration tests (test_orchestrator.py): Test the full pipeline with
+   mocked file I/O. Verify correct chaining of stages.
+
+3. UI tests (test_ui_*.py): Use pytest-qt fixtures. Marked with @pytest.mark.ui.
+   These can be skipped in headless CI with: pytest -m "not ui"
+
+4. No network tests: All ComfyUI tests mock HTTP. No real server needed.
+
+5. No destructive tests: Tests never write outside tmp_path.
+
+--------------------------------------------------------------------------------
+MAKE TARGETS
+--------------------------------------------------------------------------------
+  make test          # Run all tests (except UI in headless mode)
+  make test-all      # Run all tests including UI
+  make test-cov      # Run with coverage report
+  make lint          # ruff check + ruff format --check
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] All test files created with correct imports and class structure.
+[ ] conftest.py provides all shared fixtures.
+[ ] Every "UNIT TESTS — WHAT TO VERIFY" from blocks C-1 through I-3 has a
+    corresponding test function.
+[ ] `make test` passes with 0 failures.
+[ ] `make test-cov` reports >= 80% coverage on non-UI code.
+[ ] `make lint` passes.
+
+================================================================================

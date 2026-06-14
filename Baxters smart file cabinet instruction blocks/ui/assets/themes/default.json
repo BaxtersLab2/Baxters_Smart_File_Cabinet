@@ -1,0 +1,11 @@
+{
+  "background": "rgba(20, 20, 20, 0.85)",
+  "panel_border": "#1E1E1E",
+  "accent": "#00E0FF",
+  "accent_hover": "#33ECFF",
+  "text_primary": "#FFFFFF",
+  "text_secondary": "#A0A0A0",
+  "success": "#00FF9C",
+  "warning": "#FFD93D",
+  "error": "#FF4D4D"
+}

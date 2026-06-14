@@ -1,0 +1,101 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO LIBRARY VISUALIZATION ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/visualization/
+
+ROLE:
+Generate structured visualization metadata for UI layers, dashboards, and semantic browsers. Provide a deterministic representation of clusters, neighborhoods, timelines, and semantic maps.
+
+OBJECTIVE:
+Produce a unified visualization dataset that external UI layers can render without requiring heavy computation or dynamic queries.
+
+VISUALIZATION RULES
+
+INPUT
+Receives:
+
+semantic_map.json
+
+similarity_graph.json
+
+neighborhoods.json
+
+clusters.json
+
+semantic_trends.json
+
+recommendations.json
+
+chapter structures
+
+timeline metadata
+
+VISUALIZATION LAYERS
+Generate metadata for:
+
+cluster view
+
+neighborhood view
+
+semantic map view
+
+timeline view
+
+chapter view
+
+trend view
+
+relationship graph view
+
+VISUALIZATION STRUCTURE
+Store in:
+/library/index/visualization.json
+
+Format:
+{
+"clusters": [...],
+"semantic_map": {...},
+"neighborhoods": {...},
+"timelines": {...},
+"chapters": {...},
+"trends": {...},
+"relationships": {...}
+}
+
+UI‑READY FORMATS
+Provide:
+
+node lists
+
+edge lists
+
+coordinate arrays
+
+label sets
+
+color‑coding metadata
+
+cluster boundaries
+
+semantic regions
+
+OUTPUT
+Return:
+
+visualization metadata
+
+UI‑ready structures
+
+semantic overlays
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] VISUALIZATION: updated
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO LIBRARY VISUALIZATION ENGINE

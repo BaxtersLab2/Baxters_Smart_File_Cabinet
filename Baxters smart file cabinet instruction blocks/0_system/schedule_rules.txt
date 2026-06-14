@@ -1,0 +1,35 @@
+SCHEDULING RULES
+
+The subsystem supports scheduled background execution at user-selected times.
+
+1. User may define:
+   - Daily run time (HH:MM)
+   - Weekly run time (Day + HH:MM)
+   - Interval run (every X hours)
+
+2. When schedule is active:
+   - system_state = OFF or PAUSED
+   - At scheduled time:
+     - Switch to ON
+     - Run full workflow pass
+     - Return to previous state (OFF or PAUSED)
+
+3. Scheduled runs must:
+   - Not conflict with manual ON state
+   - Not interrupt active loader operations
+   - Log start and end times
+
+4. If schedule_enabled = false:
+   - No scheduled runs occur.
+
+USER CONTROL COMMANDS
+
+- "Turn Smart File Cabinet ON"
+- "Turn Smart File Cabinet OFF"
+- "Pause Smart File Cabinet"
+- "Resume Smart File Cabinet"
+- "Enable schedule"
+- "Disable schedule"
+- "Set schedule to <time>"
+- "Set schedule to weekly <day> <time>"
+- "Set schedule interval <hours>"

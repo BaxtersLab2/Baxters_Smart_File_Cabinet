@@ -1,0 +1,82 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO SUMMARIZATION ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/summarization/
+
+ROLE:
+Generate a concise, human‑readable summary of the video using timeline events, fused metadata, and semantic tags. Provide a deterministic summary suitable for indexing, search, and UI display.
+
+OBJECTIVE:
+Produce a 2–4 sentence summary describing the video’s main scenes, actions, and transitions without hallucination or subjective embellishment.
+
+SUMMARIZATION RULES
+
+INPUT
+Receives:
+
+timeline.json
+
+tag list
+
+description
+
+normalized metadata
+
+event summaries
+
+dominant objects, scenes, actions
+
+SUMMARY STRUCTURE
+Summaries must include:
+
+opening scene description
+
+primary objects or subjects
+
+main action or activity
+
+notable transitions or scene changes
+
+optional closing sentence describing overall context
+
+LENGTH
+Minimum: 2 sentences
+
+Maximum: 4 sentences
+
+No run‑on sentences
+
+No subjective language (“beautiful”, “amazing”, etc.)
+
+CONTENT RULES
+Use only information present in metadata and timeline
+
+Do not infer unobserved details
+
+Do not add fictional elements
+
+Avoid ambiguous phrasing
+
+OUTPUT
+Write summary to:
+/2_renaming/tmp/<videoID>/summary.txt
+
+Return:
+
+summary_text
+
+summary_tokens
+
+summary_metadata
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] SUMMARY: <video> → <N sentences>
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO SUMMARIZATION ENGINE

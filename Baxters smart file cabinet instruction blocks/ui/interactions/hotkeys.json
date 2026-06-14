@@ -1,0 +1,26 @@
+{
+  "toggle_panel": {
+    "keys": "CTRL+SHIFT+F",
+    "action": "toggle_panel_visibility"
+  },
+
+  "collapse_panel": {
+    "keys": "ESC",
+    "action": "collapse_panel"
+  },
+
+  "run_now": {
+    "keys": "CTRL+ENTER",
+    "action": "trigger_run_now"
+  },
+
+  "open_settings": {
+    "keys": "CTRL+,",
+    "action": "open_settings_panel"
+  },
+
+  "cycle_sections": {
+    "keys": "CTRL+TAB",
+    "action": "cycle_sections"
+  }
+}

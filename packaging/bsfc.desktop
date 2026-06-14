@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Baxters Smart File Cabinet
+Comment=Automated file intake, classification, and library organisation
+Exec=bsfc
+Icon=bsfc
+Terminal=false
+Type=Application
+Categories=Utility;FileTools;
+StartupNotify=true

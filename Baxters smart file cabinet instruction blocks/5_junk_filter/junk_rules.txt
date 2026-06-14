@@ -1,0 +1,61 @@
+JUNK IDENTIFICATION RULES
+
+A file is considered junk if ANY of the following conditions are met:
+
+1. ZERO-BYTE FILES
+   - File size = 0 bytes.
+
+2. TEMPORARY FILES
+   - Extensions: .tmp, .temp, .cache, .partial, .download
+   - Filenames ending with ~ or starting with ._
+
+3. BROKEN DOWNLOADS
+   - Extensions: .crdownload, .part, .download
+   - Incomplete media headers detected by loaders.
+
+4. CORRUPTED MEDIA
+   - Loader reports unreadable audio/image/video.
+   - Missing metadata or invalid duration/resolution.
+
+5. ORPHANED METADATA
+   - JSON metadata exists without a corresponding file.
+   - File deleted or moved externally.
+
+6. DUPLICATE THUMBNAILS
+   - Filenames containing: thumb, thumbnail, preview, small, tiny
+   - AND size < 50 KB.
+
+7. SYSTEM NOISE
+   - Desktop.ini, Thumbs.db, .DS_Store, Icon?
+   - Auto-generated OS clutter.
+
+JUNK RESOLUTION LOGIC
+
+When junk is detected:
+
+1. MARK FILE
+   - spreadsheet.junk_status = "candidate"
+
+2. MOVE TO JUNK QUARANTINE
+   - Location:
+     /workspace/baxters smart file cabinet/5_junk_filter/quarantine/
+
+3. LOG ACTION
+   - Write to /8_logs/actions.log:
+     [timestamp] JUNK: <file> → quarantined (reason: <rule>)
+
+4. NEVER DELETE FILES
+   - All junk must remain recoverable.
+
+5. UPDATE SPREADSHEET
+   - last_action = "junk_filter"
+   - last_action_timestamp
+   - processing_notes (optional)
+
+QUARANTINE RULES
+
+- Quarantine must preserve original filenames.
+- Quarantine must not modify file contents.
+- Quarantine must be fully reversible.
+- Quarantine must maintain a manifest:
+  /workspace/baxters smart file cabinet/5_junk_filter/quarantine/manifest.txt

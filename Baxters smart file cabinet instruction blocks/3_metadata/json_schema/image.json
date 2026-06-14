@@ -1,0 +1,16 @@
+{
+  "file_name": "string",
+  "file_path": "string",
+  "subjects": ["string"],
+  "colors": ["string"],
+  "tags": ["string"],
+  "resolution": {
+    "width": "number",
+    "height": "number"
+  },
+  "aspect_ratio": "string",
+  "embedding_reference": "string",
+  "confidence": "number",
+  "loader_version": "string",
+  "timestamp": "string"
+}

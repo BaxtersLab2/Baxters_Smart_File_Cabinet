@@ -1,0 +1,89 @@
+================================================================================
+BLOCK D-3 — IMAGE LOADER
+Module D: Intake & Loaders
+================================================================================
+
+BLOCK ID:       D-3
+MODULE:         D — Intake & Loaders
+CRATE:          bsfc
+DEPENDS ON:     D-2
+BUILD ORDER:    9 of 27
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implement the image loader. Baseline extraction uses Pillow to read EXIF data,
+dimensions, format, and color mode. If ComfyUI is available, the
+enhance_with_comfyui() override sends the image for AI-based tagging and
+merges the returned tags into the metadata dict.
+
+Output must conform to the image.json schema:
+  file_name, file_path, subjects, colors, tags, resolution (width/height),
+  aspect_ratio, embedding_reference, confidence, loader_version, timestamp
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: src/bsfc/loaders/image_loader.py
+Role: Image metadata extraction.
+
+  Class: ImageLoader(BaseLoader)
+
+    Properties:
+      loader_type → "image"
+      output_dir  → config.loader_output_image
+      schema      → loaded from config.json_schema_dir / "image.json"
+
+    Method: extract_metadata(file_path: Path) -> dict
+      Uses Pillow (PIL.Image.open):
+        - file_name: file_path.name
+        - file_path: str(file_path.resolve())
+        - resolution: {"width": img.width, "height": img.height}
+        - aspect_ratio: f"{w}:{h}" (simplified via math.gcd)
+        - subjects: [] (empty — populated by ComfyUI if available)
+        - colors: extract dominant colors from resized thumbnail (optional,
+          or [] if too complex for v1.0)
+        - tags: [] (empty — populated by ComfyUI if available)
+        - embedding_reference: "" (populated by ComfyUI or v2.0)
+        - confidence: 0.0 (populated by ComfyUI)
+        - loader_version: LOADER_VERSION
+        - timestamp: current time in TIMESTAMP_FORMAT
+
+      EXIF extraction (if available):
+        - Read EXIF data via img._getexif() or Pillow's ExifTags
+        - Extract: DateTimeOriginal, Make, Model, GPSInfo (if present)
+        - Store as extra fields in metadata (not in schema but preserved)
+
+      Error handling:
+        - If Pillow cannot open the file, raise LoaderError
+        - If file is truncated/corrupt, raise LoaderError
+
+    Method: enhance_with_comfyui(file_path: Path, metadata: dict) -> dict
+      If comfyui_client is available:
+        - Send image to ComfyUI image tagging workflow
+        - Parse response for: subjects, tags, confidence
+        - Merge into metadata (overwrite empty lists)
+        - If ComfyUI fails: log_error, return original metadata
+      Return metadata.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- extract_metadata() returns correct width/height for a known test image.
+- aspect_ratio is correctly simplified (e.g., 1920x1080 → "16:9").
+- LoaderError raised for nonexistent file.
+- LoaderError raised for corrupt/truncated image.
+- process() writes JSON to loader_output_image directory.
+- enhance_with_comfyui() returns original metadata if ComfyUI unavailable.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] ImageLoader extracts dimensions, aspect ratio, EXIF from real images.
+[ ] Output JSON conforms to image.json schema.
+[ ] JSON written to correct output directory.
+[ ] ComfyUI enhancement gracefully degrades.
+[ ] All tests pass. make lint passes.
+
+================================================================================

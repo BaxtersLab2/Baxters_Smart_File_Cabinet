@@ -1,0 +1,20 @@
+SUBSYSTEM MANIFEST
+
+Smart File Cabinet Subsystem
+
+Version: 1.0.0
+Date: 2026-01-26
+
+Purpose: Intelligent file organization and metadata management for SOC workspace.
+
+Components:
+- Intake Blaster: File detection and classification
+- Loader Blasters: Metadata extraction via ComfyUI micro-workflows
+- Metadata Blaster: Normalization and indexing
+- Duplicate Resolver Blaster: Duplicate detection and quarantine
+- Junk Filter Blaster: Junk file identification and quarantine
+- Library Scope Organizer Blaster: Structured file organization
+- Timeline Blaster: Chronological indexing
+- Logging Blaster: Audit and traceability
+
+Status: Initialized - Ready for mapping and preparation.

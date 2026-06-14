@@ -1,0 +1,74 @@
+BEGIN SUBSYSTEM BLOCK: VIDEO COMPRESSION OPTIMIZATION ENGINE
+LOCATION: /workspace/baxters smart file cabinet/2_renaming/video/compression/
+
+ROLE:
+Recommend optimal compression settings for each video based on quality metrics, content type, motion complexity, and audio characteristics. Provide deterministic, reversible compression guidance.
+
+OBJECTIVE:
+Produce a recommended compression profile that balances size and quality without performing compression itself.
+
+COMPRESSION OPTIMIZATION RULES
+
+INPUT
+Receives:
+
+quality.json
+
+analytics.json
+
+audio_features.json
+
+normalized metadata
+
+content rating
+
+motion complexity
+
+scene diversity
+
+COMPRESSION STRATEGY
+Determine:
+
+target bitrate
+
+codec recommendation
+
+resolution scaling (if needed)
+
+frame interpolation or decimation
+
+audio bitrate recommendation
+
+RULES
+If motion_complexity > 0.7 → increase bitrate
+If noise > 0.5 → avoid aggressive compression
+If semantic_density high → preserve detail
+If audio_dynamics high → maintain higher audio bitrate
+If quality_score < 0.5 → recommend upscaling or denoising before compression
+
+OUTPUT FORMAT
+Store as:
+/2_renaming/tmp/<videoID>/compression_profile.json
+
+Format:
+{
+"codec": "h265",
+"target_bitrate": "2500k",
+"resolution": "1080p",
+"audio_bitrate": "128k",
+"notes": "high motion; preserve detail"
+}
+
+LOGGING
+Write to: /8_logs/actions.log
+[timestamp] COMPRESSION PROFILE: <video> → generated
+
+SAFETY
+
+Never activate SOC
+
+Never modify SOC logic
+
+Fully reversible
+
+END SUBSYSTEM BLOCK: VIDEO COMPRESSION OPTIMIZATION ENGINE
